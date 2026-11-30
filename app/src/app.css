@@ -14,7 +14,7 @@
 	--pg-button-border: #d9c3d1;
 
 	--pg-surface-default: #f2a7cf;
-    --pg-surface-tinted: #f9ddec;
+	--pg-surface-tinted: #f9ddec;
 	--pg-surface-hover: #ea8dbf;
 	--pg-surface-wash: #fdeff6;
 	--pg-surface-deep: #9e1b62;
@@ -36,7 +36,10 @@
 @media (max-width: 57.5rem) {
 	:root {
 		--pg-bottom-bar-height: 4rem;
-		--pg-bottom-bar-space: calc(var(--pg-bottom-bar-height) + env(safe-area-inset-bottom));
+		--pg-bottom-bar-space: calc(
+			var(--pg-bottom-bar-height) +
+			env(safe-area-inset-bottom)
+		);
 	}
 }
 
