@@ -56,11 +56,7 @@ describe("appointments layer", () => {
 	});
 
 	it("returns the appointments in a month", () => {
-		expect(idsFor("month", "2026-11-15")).toEqual([
-			"lastWeek",
-			"endsAtMidnight",
-			"monday",
-		]);
+		expect(idsFor("month", "2026-11-15")).toEqual(["lastWeek", "endsAtMidnight", "monday"]);
 	});
 
 	it("returns nothing for a period without appointments", () => {
@@ -68,9 +64,7 @@ describe("appointments layer", () => {
 	});
 
 	it("marks each item with the layer and the appointment type", () => {
-		const [item] = layer.getItems(
-			getRange({ level: "day", date: parseIsoDate("2026-11-30") }),
-		);
+		const [item] = layer.getItems(getRange({ level: "day", date: parseIsoDate("2026-11-30") }));
 		expect(item).toMatchObject({
 			layer: "appointments",
 			kind: "consultation",
@@ -78,22 +72,17 @@ describe("appointments layer", () => {
 		});
 	});
 
-	it.each([undefined, "", "   "])(
-		"uses the type label when the client is %j",
-		(client) => {
-			const layer = createAppointmentsLayer(() => [
-				{
-					id: "x",
-					type: "unavailable",
-					start: "2026-11-30T12:00",
-					end: "2026-11-30T13:00",
-					client,
-				},
-			]);
-			const [item] = layer.getItems(
-				getRange({ level: "day", date: parseIsoDate("2026-11-30") }),
-			);
-			expect(item.label).toBe("Ikke tilgjengelig");
-		},
-	);
+	it.each([undefined, "", "   "])("uses the type label when the client is %j", (client) => {
+		const layer = createAppointmentsLayer(() => [
+			{
+				id: "x",
+				type: "unavailable",
+				start: "2026-11-30T12:00",
+				end: "2026-11-30T13:00",
+				client,
+			},
+		]);
+		const [item] = layer.getItems(getRange({ level: "day", date: parseIsoDate("2026-11-30") }));
+		expect(item.label).toBe("Ikke tilgjengelig");
+	});
 });

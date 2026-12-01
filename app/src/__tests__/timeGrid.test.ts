@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CalendarItem } from "../lib/calendar/logic/items";
-import {
-	getVisibleHours,
-	layoutOverlaps,
-} from "../lib/calendar/logic/timeGrid";
+import { getVisibleHours, layoutOverlaps } from "../lib/calendar/logic/timeGrid";
 
 function item(start: string, end: string, id = "a"): CalendarItem {
 	return { id, layer: "appointments", start, end, label: id, kind: "test" };
@@ -17,49 +14,14 @@ describe("getVisibleHours", () => {
 
 	it.each([
 		["no items", [], 7, 19],
-		[
-			"an item inside the default hours",
-			[item("2026-11-05T09:00", "2026-11-05T10:00")],
-			7,
-			19,
-		],
+		["an item inside the default hours", [item("2026-11-05T09:00", "2026-11-05T10:00")], 7, 19],
 		["a late shift", [item("2026-11-05T12:00", "2026-11-05T23:00")], 7, 23],
-		[
-			"an item until midnight",
-			[item("2026-11-05T18:00", "2026-11-06T00:00")],
-			7,
-			24,
-		],
-		[
-			"an early start on the half hour",
-			[item("2026-11-05T06:30", "2026-11-05T08:00")],
-			6,
-			19,
-		],
-		[
-			"an end on the quarter hour",
-			[item("2026-11-05T17:00", "2026-11-05T19:15")],
-			7,
-			20,
-		],
-		[
-			"only the part after midnight",
-			[item("2026-11-04T22:00", "2026-11-05T02:00")],
-			0,
-			19,
-		],
-		[
-			"an item on another day",
-			[item("2026-11-06T22:00", "2026-11-06T23:00")],
-			7,
-			19,
-		],
-		[
-			"an all-day marker",
-			[{ ...item("2026-11-05T00:00", "2026-11-06T00:00"), allDay: true }],
-			7,
-			19,
-		],
+		["an item until midnight", [item("2026-11-05T18:00", "2026-11-06T00:00")], 7, 24],
+		["an early start on the half hour", [item("2026-11-05T06:30", "2026-11-05T08:00")], 6, 19],
+		["an end on the quarter hour", [item("2026-11-05T17:00", "2026-11-05T19:15")], 7, 20],
+		["only the part after midnight", [item("2026-11-04T22:00", "2026-11-05T02:00")], 0, 19],
+		["an item on another day", [item("2026-11-06T22:00", "2026-11-06T23:00")], 7, 19],
+		["an all-day marker", [{ ...item("2026-11-05T00:00", "2026-11-06T00:00"), allDay: true }], 7, 19],
 	])("%s → %i–%i", (_, items, start, end) => {
 		expect(getVisibleHours(items, november5)).toEqual({ start, end });
 	});
@@ -67,32 +29,22 @@ describe("getVisibleHours", () => {
 
 describe("layoutOverlaps", () => {
 	function columns(items: CalendarItem[]): string[] {
-		return layoutOverlaps(items).map(
-			(p) => `${p.item.id}: ${p.column}/${p.columns}`,
-		);
+		return layoutOverlaps(items).map((p) => `${p.item.id}: ${p.column}/${p.columns}`);
 	}
 
 	it("gives an item alone the full width", () => {
-		expect(
-			columns([item("2026-11-05T10:00", "2026-11-05T11:00", "A")]),
-		).toEqual(["A: 0/1"]);
+		expect(columns([item("2026-11-05T10:00", "2026-11-05T11:00", "A")])).toEqual(["A: 0/1"]);
 	});
 
 	it("puts two overlapping items side by side", () => {
 		expect(
-			columns([
-				item("2026-11-05T10:00", "2026-11-05T12:00", "A"),
-				item("2026-11-05T11:00", "2026-11-05T13:00", "B"),
-			]),
+			columns([item("2026-11-05T10:00", "2026-11-05T12:00", "A"), item("2026-11-05T11:00", "2026-11-05T13:00", "B")]),
 		).toEqual(["A: 0/2", "B: 1/2"]);
 	});
 
 	it("does not count an item that starts when the other ends as an overlap", () => {
 		expect(
-			columns([
-				item("2026-11-05T10:00", "2026-11-05T11:00", "A"),
-				item("2026-11-05T11:00", "2026-11-05T12:00", "B"),
-			]),
+			columns([item("2026-11-05T10:00", "2026-11-05T11:00", "A"), item("2026-11-05T11:00", "2026-11-05T12:00", "B")]),
 		).toEqual(["A: 0/1", "B: 0/1"]);
 	});
 

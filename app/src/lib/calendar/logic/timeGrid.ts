@@ -53,9 +53,7 @@ export function toPercent(minutes: number, hours: Hours): number {
 export function layoutOverlaps(items: CalendarItem[]): PlacedItem[] {
 	const sorted = items
 		.filter((item) => !item.allDay)
-		.sort(
-			(a, b) => a.start.localeCompare(b.start) || b.end.localeCompare(a.end),
-		);
+		.sort((a, b) => a.start.localeCompare(b.start) || b.end.localeCompare(a.end));
 	const placed: PlacedItem[] = [];
 	let group: PlacedItem[] = [];
 	let columnEnds: string[] = []; // when the last item in each column ends

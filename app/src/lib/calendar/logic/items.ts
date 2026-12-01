@@ -18,11 +18,7 @@ export function isTime(value: string): boolean {
 	if (!match) return false;
 
 	const [, date, hour, minute] = match;
-	return (
-		formatIsoDate(parseIsoDate(date)) === date &&
-		Number(hour) < 24 &&
-		Number(minute) < 60
-	);
+	return formatIsoDate(parseIsoDate(date)) === date && Number(hour) < 24 && Number(minute) < 60;
 }
 
 export function isValidItem(item: CalendarItem): boolean {
@@ -33,10 +29,7 @@ function toTime(date: Date): string {
 	return `${formatIsoDate(date)}T00:00`;
 }
 
-export function itemsInRange(
-	items: CalendarItem[],
-	range: Range,
-): CalendarItem[] {
+export function itemsInRange(items: CalendarItem[], range: Range): CalendarItem[] {
 	const rangeStart = toTime(range.start);
 	const rangeEnd = toTime(range.end);
 
@@ -51,9 +44,7 @@ export function splitByDay(item: CalendarItem): CalendarItem[] {
 
 	while (start < item.end) {
 		const day = parseIsoDate(start.slice(0, 10));
-		const nextMidnight = toTime(
-			new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1),
-		);
+		const nextMidnight = toTime(new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1));
 
 		// biome-ignore lint/complexity/useMathMinMax: comparing time strings, Math.min would return NaN
 		const end = item.end < nextMidnight ? item.end : nextMidnight;

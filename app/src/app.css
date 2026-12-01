@@ -36,10 +36,7 @@
 @media (max-width: 57.5rem) {
 	:root {
 		--pg-bottom-bar-height: 4rem;
-		--pg-bottom-bar-space: calc(
-			var(--pg-bottom-bar-height) +
-			env(safe-area-inset-bottom)
-		);
+		--pg-bottom-bar-space: calc(var(--pg-bottom-bar-height) + env(safe-area-inset-bottom));
 	}
 }
 

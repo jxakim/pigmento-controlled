@@ -5,9 +5,7 @@ import type { Period } from "../lib/calendar/logic/period";
 describe("formatAddress", () => {
 	it("writes level and date as query parameters", () => {
 		const period: Period = { level: "year", date: new Date(2026, 10, 5) };
-		expect(formatAddress(period)).toBe(
-			"/calendar?visning=year&dato=2026-11-05",
-		);
+		expect(formatAddress(period)).toBe("/calendar?visning=year&dato=2026-11-05");
 	});
 });
 

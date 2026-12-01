@@ -5,9 +5,7 @@ import type { CalendarLayer } from "./layer";
 
 function nextDay(isoDate: string): string {
 	const date = parseIsoDate(isoDate);
-	return formatIsoDate(
-		new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1),
-	);
+	return formatIsoDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1));
 }
 
 function toCalendarItem(day: NotificationDay): CalendarItem {
@@ -22,15 +20,11 @@ function toCalendarItem(day: NotificationDay): CalendarItem {
 	};
 }
 
-export function createNotificationDaysLayer(
-	getNotificationDays: () => NotificationDay[]): CalendarLayer {
+export function createNotificationDaysLayer(getNotificationDays: () => NotificationDay[]): CalendarLayer {
 	return {
 		id: "notifications",
 		getItems(range) {
-			return itemsInRange(
-				getNotificationDays().map(toCalendarItem).filter(isValidItem),
-				range,
-			);
+			return itemsInRange(getNotificationDays().map(toCalendarItem).filter(isValidItem), range);
 		},
 	};
 }

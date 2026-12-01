@@ -53,18 +53,11 @@ function idsFor(level: Level, isoDate: string): string[] {
 
 describe("work hours layer", () => {
 	it("returns planned and worked shifts together in a week", () => {
-		expect(idsFor("week", "2026-11-30")).toEqual([
-			"tuesdayPlanned",
-			"tuesdayWorked",
-		]);
+		expect(idsFor("week", "2026-11-30")).toEqual(["tuesdayPlanned", "tuesdayWorked"]);
 	});
 
 	it("returns the shifts in a month", () => {
-		expect(idsFor("month", "2026-11-15")).toEqual([
-			"lastWeek",
-			"saturdayLate",
-			"sunday",
-		]);
+		expect(idsFor("month", "2026-11-15")).toEqual(["lastWeek", "saturdayLate", "sunday"]);
 	});
 
 	it("keeps a shift ending at 24:00 on its own day only", () => {
@@ -77,9 +70,7 @@ describe("work hours layer", () => {
 	});
 
 	it("marks each item with the layer, the kind and a label", () => {
-		const items = layer.getItems(
-			getRange({ level: "day", date: parseIsoDate("2026-12-01") }),
-		);
+		const items = layer.getItems(getRange({ level: "day", date: parseIsoDate("2026-12-01") }));
 
 		expect(items).toMatchObject([
 			{

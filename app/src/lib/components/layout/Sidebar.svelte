@@ -1,9 +1,5 @@
 <script lang="ts">
-import {
-	getNavigationItems,
-	handleNavigationClick,
-	isCurrentPage,
-} from "#lib/navigation.svelte.ts";
+import { getNavigationItems, handleNavigationClick, isCurrentPage } from "#lib/navigation.svelte.ts";
 
 const navigationItems = $derived(getNavigationItems());
 </script>
