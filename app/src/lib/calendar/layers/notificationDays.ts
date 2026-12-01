@@ -11,7 +11,7 @@ function nextDay(isoDate: string): string {
 function toCalendarItem(day: NotificationDay): CalendarItem {
 	return {
 		id: day.id,
-		layer: "notifications",
+		layer: "notificationDays",
 		start: `${day.date}T00:00`,
 		end: `${nextDay(day.date)}T00:00`,
 		label: day.label,
@@ -22,7 +22,7 @@ function toCalendarItem(day: NotificationDay): CalendarItem {
 
 export function createNotificationDaysLayer(getNotificationDays: () => NotificationDay[]): CalendarLayer {
 	return {
-		id: "notifications",
+		id: "notificationDays",
 		getItems(range) {
 			return itemsInRange(getNotificationDays().map(toCalendarItem).filter(isValidItem), range);
 		},

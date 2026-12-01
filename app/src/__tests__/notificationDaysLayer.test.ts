@@ -64,7 +64,7 @@ describe("notification days layer", () => {
 		const [item] = layer.getItems(rangeFor("day", "2026-12-03"));
 
 		expect(item).toMatchObject({
-			layer: "notifications",
+			layer: "notificationDays",
 			start: "2026-12-03T00:00",
 			end: "2026-12-04T00:00",
 			label: "MVA-frist",
