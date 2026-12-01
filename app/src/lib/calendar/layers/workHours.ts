@@ -19,8 +19,7 @@ function toCalendarItem(shift: WorkShift): CalendarItem {
 }
 
 export function createWorkHoursLayer(
-	getWorkHours: () => WorkShift[],
-): CalendarLayer {
+	getWorkHours: () => WorkShift[]): CalendarLayer {
 	return {
 		id: "workHours",
 		getItems(range) {

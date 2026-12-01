@@ -23,8 +23,7 @@ function toCalendarItem(day: NotificationDay): CalendarItem {
 }
 
 export function createNotificationDaysLayer(
-	getNotificationDays: () => NotificationDay[],
-): CalendarLayer {
+	getNotificationDays: () => NotificationDay[]): CalendarLayer {
 	return {
 		id: "notifications",
 		getItems(range) {
