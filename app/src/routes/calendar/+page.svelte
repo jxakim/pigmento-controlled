@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { formatAddress, parseAddress } from "#lib/calendar/logic/address.ts";
 	import { today } from "#lib/calendar/logic/dates.ts";
-	import { getParent, type Period } from "#lib/calendar/logic/period.ts";
+	import { getParent, move, type Period } from "#lib/calendar/logic/period.ts";
+	import { swipe } from "#lib/calendar/swipe.ts";
 	import CalendarToolbar from "#lib/components/calendar/CalendarToolbar.svelte";
 	import { goto } from "$app/navigation";
 	import { page } from "$app/state";
@@ -27,5 +28,18 @@
 		onnavigate={show}
 		onback={showParent}
 	/>
-	<section class="view">{period.level}-visning kommer her</section>
+	<section
+		class="view"
+		{@attach swipe((direction) => show(move(period, direction === "next" ? 1 : -1)))}
+	>
+		{period.level}-visning kommer her
+	</section>
 </div>
+
+<style>
+	.view {
+		/* Let the browser scroll vertically, but leave horizontal movement to the swipe */
+		touch-action: pan-y;
+		min-height: 20rem;
+	}
+</style>
