@@ -9,7 +9,7 @@ export function formatAddress(period: Period): string {
 	return `/calendar?${params}`;
 }
 
-export function parseAddress(params: URLSearchParams): Period | undefined {
+export function parseAddress(params: Pick<URLSearchParams, "get">): Period | undefined {
 	const level = params.get("visning");
 	const dato = params.get("dato");
 
