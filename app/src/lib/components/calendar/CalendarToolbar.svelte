@@ -4,10 +4,12 @@
 
 	type Props = {
 		period: Period;
+		backLevel?: Level;
 		onnavigate: (next: Period) => void;
+		onback: () => void;
 	};
 
-	let { period, onnavigate }: Props = $props();
+	let { period, backLevel, onnavigate, onback }: Props = $props();
 
 	const levelNames: Record<Level, string> = { year: "År", month: "Måned", week: "Uke", day: "Dag" };
 	const unit = $derived(levelNames[period.level].toLowerCase());
@@ -15,6 +17,18 @@
 
 <header class="toolbar">
 	<div class="top">
+		{#if backLevel}
+			<button
+				type="button"
+				class="ds-button back"
+				data-variant="tertiary"
+				aria-label="Tilbake til {levelNames[backLevel].toLowerCase()}"
+				onclick={onback}
+			>
+				‹ {levelNames[backLevel]}
+			</button>
+		{/if}
+
 		<h1
 			class="title ds-heading"
 			data-size="md"
@@ -56,11 +70,9 @@
 		</div>
 	</div>
 
-	<div
-		class="views"
-		role="group"
-		aria-label="Visning"
-	>
+	<fieldset class="views">
+		<legend class="visually-hidden">Visning</legend>
+
 		{#each levels as level}
 			<button
 				type="button"
@@ -72,7 +84,7 @@
 				{levelNames[level]}
 			</button>
 		{/each}
-	</div>
+	</fieldset>
 </header>
 
 <style>
@@ -91,7 +103,9 @@
 	}
 
 	.title {
+		flex: 1;
 		margin: 0;
+		text-align: center;
 	}
 
 	.long {
@@ -100,13 +114,25 @@
 
 	.views {
 		display: flex;
+		min-inline-size: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
 	.views button {
 		flex: 1;
 	}
 
-	/* Desktop: one row, long title */
 	@media (width >= 57.5rem) {
 		.toolbar {
 			flex-direction: row;
@@ -117,6 +143,15 @@
 		.top {
 			justify-content: flex-start;
 			gap: 1.5rem;
+		}
+
+		.back {
+			display: none;
+		}
+
+		.title {
+			flex: none;
+			text-align: start;
 		}
 
 		.long {
