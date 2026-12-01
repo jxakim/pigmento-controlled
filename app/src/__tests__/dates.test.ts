@@ -11,12 +11,7 @@ import {
 describe("parseIsoDate and formatIsoDate", () => {
 	it("parses a date as local midnight", () => {
 		const date = parseIsoDate("2026-11-05");
-		expect([
-			date.getFullYear(),
-			date.getMonth(),
-			date.getDate(),
-			date.getHours(),
-		]).toEqual([2026, 10, 5, 0]);
+		expect([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours()]).toEqual([2026, 10, 5, 0]);
 	});
 
 	it("pads month and day with zeros", () => {
@@ -30,9 +25,7 @@ describe("parseIsoDate and formatIsoDate", () => {
 
 describe("isSameDay", () => {
 	it("ignores the time of day", () => {
-		expect(isSameDay(new Date(2026, 10, 5, 8), new Date(2026, 10, 5, 23))).toBe(
-			true,
-		);
+		expect(isSameDay(new Date(2026, 10, 5, 8), new Date(2026, 10, 5, 23))).toBe(true);
 	});
 
 	it("is false for different days and for undefined", () => {
@@ -69,9 +62,7 @@ describe("getDaysInRange", () => {
 	});
 
 	it("is empty for an empty range", () => {
-		expect(
-			getDaysInRange(new Date(2026, 10, 5), new Date(2026, 10, 5)),
-		).toEqual([]);
+		expect(getDaysInRange(new Date(2026, 10, 5), new Date(2026, 10, 5))).toEqual([]);
 	});
 });
 
@@ -83,22 +74,13 @@ describe("getMonthGridDays", () => {
 	it("puts six blanks before a month that starts on a Sunday", () => {
 		// 1 November 2026 is a Sunday
 		const cells = getMonthGridDays(2026, 10);
-		expect(cells.slice(0, 6)).toEqual([
-			undefined,
-			undefined,
-			undefined,
-			undefined,
-			undefined,
-			undefined,
-		]);
+		expect(cells.slice(0, 6)).toEqual([undefined, undefined, undefined, undefined, undefined, undefined]);
 		expect(formatIsoDate(cells[6] as Date)).toBe("2026-11-01");
 	});
 
 	it("has no blanks before a month that starts on a Monday", () => {
 		// 1 June 2026 is a Monday
-		expect(formatIsoDate(getMonthGridDays(2026, 5)[0] as Date)).toBe(
-			"2026-06-01",
-		);
+		expect(formatIsoDate(getMonthGridDays(2026, 5)[0] as Date)).toBe("2026-06-01");
 	});
 });
 

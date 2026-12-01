@@ -42,9 +42,7 @@ export function getNavigationItems(): NavigationItem[] {
 }
 
 export function isCurrentPage(href: string): boolean {
-	return href === "/"
-		? page.url.pathname === "/"
-		: page.url.pathname.startsWith(href);
+	return href === "/" ? page.url.pathname === "/" : page.url.pathname.startsWith(href);
 }
 
 export function formatBadgeCount(count: number): string {

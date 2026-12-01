@@ -89,11 +89,7 @@ export function getKey({ level, date }: Period): string {
 			return `${dateSplit[0]}-${dateSplit[1]}`;
 		case "week": {
 			const { start } = getRange({ level, date });
-			const thursday = new Date(
-				start.getFullYear(),
-				start.getMonth(),
-				start.getDate() + 3,
-			);
+			const thursday = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 3);
 			const week = String(getIsoWeekNumber(date)).padStart(2, "0");
 			return `${thursday.getFullYear()}-W${week}`;
 		}
