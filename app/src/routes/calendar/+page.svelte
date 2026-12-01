@@ -1,20 +1,20 @@
 <script lang="ts">
-    import { goto } from "$app/navigation";
-    import { page } from "$app/state";
-    import { formatAddress, parseAddress } from "#lib/calendar/logic/address.ts";
-    import { formatIsoDate } from "#lib/calendar/logic/dates.ts";
-    import { levels, move, type Period } from "#lib/calendar/logic/period.ts";
+import { formatAddress, parseAddress } from "#lib/calendar/logic/address.ts";
+import { formatIsoDate } from "#lib/calendar/logic/dates.ts";
+import { levels, move, type Period } from "#lib/calendar/logic/period.ts";
+import { goto } from "$app/navigation";
+import { page } from "$app/state";
 
-    function today(): Date {
-        const now = new Date();
-        return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    }
+function today(): Date {
+	const now = new Date();
+	return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
 
-    const period: Period = $derived(parseAddress(page.url.searchParams) ?? { level: "month", date: today() });
+const period: Period = $derived(parseAddress(page.url.searchParams) ?? { level: "month", date: today() });
 
-    function show(next: Period) {
-        goto(formatAddress(next), { replace: true, reset: false });
-    }
+function show(next: Period) {
+	goto(formatAddress(next), { replace: true, reset: false });
+}
 </script>
 
 <div class="calendar">

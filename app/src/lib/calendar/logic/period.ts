@@ -5,6 +5,24 @@ export type Level = (typeof levels)[number];
 export type Period = { level: Level; date: Date };
 export type Range = { start: Date; end: Date };
 
+const monthNames = [
+	"januar",
+	"februar",
+	"mars",
+	"april",
+	"mai",
+	"juni",
+	"juli",
+	"august",
+	"september",
+	"oktober",
+	"november",
+	"desember",
+];
+
+// Same order as date.getDay(): 0 is Sunday
+const weekdayNames = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"];
+
 export function isLevel(value: string | null): value is Level {
 	return levels.includes(value as Level);
 }
@@ -95,5 +113,79 @@ export function getKey({ level, date }: Period): string {
 		}
 		case "day":
 			return formatIsoDate(date);
+	}
+}
+
+function capitalize(text: string): string {
+	return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// "23.–29. november 2026", "30. november – 6. desember 2026" or across the new year with both years
+function formatSpan(first: Date, last: Date): string {
+	const dayMonth = (date: Date) => `${date.getDate()}. ${monthNames[date.getMonth()]}`;
+
+	if (first.getFullYear() !== last.getFullYear()) {
+		return `${dayMonth(first)} ${first.getFullYear()} – ${dayMonth(last)} ${last.getFullYear()}`;
+	}
+	if (first.getMonth() !== last.getMonth()) {
+		return `${dayMonth(first)} – ${dayMonth(last)} ${last.getFullYear()}`;
+	}
+	return `${first.getDate()}.–${dayMonth(last)} ${last.getFullYear()}`;
+}
+
+function formatCompactSpan(first: Date, last: Date): string {
+	const dayMonth = (date: Date) => `${date.getDate()}. ${monthNames[date.getMonth()].slice(0, 3)}`;
+
+	if (first.getMonth() !== last.getMonth()) {
+		return `${dayMonth(first)}–${dayMonth(last)}`;
+	}
+	return `${first.getDate()}.–${dayMonth(last)}`;
+}
+
+function lastDay({ end }: Range): Date {
+	return new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1);
+}
+
+export function formatTitle(period: Period): string {
+	const { level, date } = period;
+	const year = date.getFullYear();
+
+	switch (level) {
+		case "year":
+			return String(year);
+
+		case "month":
+			return capitalize(`${monthNames[date.getMonth()]} ${year}`);
+
+		case "week": {
+			const range = getRange(period);
+			return `Uke ${getIsoWeekNumber(date)} · ${formatSpan(range.start, lastDay(range))}`;
+		}
+
+		case "day":
+			return capitalize(`${weekdayNames[date.getDay()]} ${date.getDate()}. ${monthNames[date.getMonth()]} ${year}`);
+	}
+}
+
+export function formatCompact(period: Period): string {
+	const { level, date } = period;
+	const year = date.getFullYear();
+
+	switch (level) {
+		case "year":
+			return String(year);
+
+		case "month":
+			return capitalize(`${monthNames[date.getMonth()].slice(0, 3)} ${year}`);
+
+		case "week": {
+			const range = getRange(period);
+			return `Uke ${getIsoWeekNumber(date)} · ${formatCompactSpan(range.start, lastDay(range))}`;
+		}
+
+		case "day":
+			return capitalize(
+				`${weekdayNames[date.getDay()].slice(0, 3)} ${date.getDate()}. ${monthNames[date.getMonth()].slice(0, 3)}`,
+			);
 	}
 }
