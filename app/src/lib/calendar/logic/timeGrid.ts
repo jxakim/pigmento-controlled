@@ -35,8 +35,9 @@ export function endMinutes(segment: CalendarItem): number {
 
 export function getVisibleHours(items: CalendarItem[], range: Range): Hours {
 	let { start, end } = defaultHours;
+	const timed = items.filter((item) => !item.allDay);
 
-	for (const segment of itemsInRange(items.flatMap(splitByDay), range)) {
+	for (const segment of itemsInRange(timed.flatMap(splitByDay), range)) {
 		start = Math.min(start, Math.floor(startMinutes(segment) / 60));
 		end = Math.max(end, Math.ceil(endMinutes(segment) / 60));
 	}
@@ -50,9 +51,11 @@ export function toPercent(minutes: number, hours: Hours): number {
 }
 
 export function layoutOverlaps(items: CalendarItem[]): PlacedItem[] {
-	const sorted = [...items].sort(
-		(a, b) => a.start.localeCompare(b.start) || b.end.localeCompare(a.end),
-	);
+	const sorted = items
+		.filter((item) => !item.allDay)
+		.sort(
+			(a, b) => a.start.localeCompare(b.start) || b.end.localeCompare(a.end),
+		);
 	const placed: PlacedItem[] = [];
 	let group: PlacedItem[] = [];
 	let columnEnds: string[] = []; // when the last item in each column ends

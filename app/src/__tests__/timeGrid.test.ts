@@ -54,6 +54,12 @@ describe("getVisibleHours", () => {
 			7,
 			19,
 		],
+		[
+			"an all-day marker",
+			[{ ...item("2026-11-05T00:00", "2026-11-06T00:00"), allDay: true }],
+			7,
+			19,
+		],
 	])("%s → %i–%i", (_, items, start, end) => {
 		expect(getVisibleHours(items, november5)).toEqual({ start, end });
 	});
@@ -117,6 +123,15 @@ describe("layoutOverlaps", () => {
 				item("2026-11-05T16:00", "2026-11-05T17:00", "C"),
 			]),
 		).toEqual(["A: 0/2", "B: 1/2", "C: 0/1"]);
+	});
+
+	it("leaves out all-day markers", () => {
+		expect(
+			columns([
+				item("2026-11-05T10:00", "2026-11-05T11:00", "A"),
+				{ ...item("2026-11-05T00:00", "2026-11-06T00:00", "M"), allDay: true },
+			]),
+		).toEqual(["A: 0/1"]);
 	});
 
 	it("returns nothing for no items", () => {

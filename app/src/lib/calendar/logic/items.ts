@@ -8,6 +8,7 @@ export type CalendarItem = {
 	end: string; // exclusive; "2026-11-06T00:00" means "until midnight"
 	label: string;
 	kind: string; // e.g. the appointment type, or "planned" / "worked"
+	allDay?: boolean;
 };
 
 const timePattern = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/;

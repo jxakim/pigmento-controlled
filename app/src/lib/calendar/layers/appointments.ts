@@ -9,12 +9,15 @@ function toCalendarItem(appointment: Appointment): CalendarItem {
 		layer: "appointments",
 		start: appointment.start,
 		end: appointment.end,
-		label: appointment.client?.trim() || appointmentTypes[appointment.type].label,
+		label:
+			appointment.client?.trim() || appointmentTypes[appointment.type].label,
 		kind: appointment.type,
 	};
 }
 
-export function createAppointmentsLayer(getAppointments: () => Appointment[]): CalendarLayer {
+export function createAppointmentsLayer(
+	getAppointments: () => Appointment[],
+): CalendarLayer {
 	return {
 		id: "appointments",
 		getItems(range) {
