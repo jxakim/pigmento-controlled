@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { formatIsoDate, parseIsoDate } from "../lib/calendar/logic/dates";
-import { getKey, getParent, getRange, isLevel, type Level, move, type Period } from "../lib/calendar/logic/period";
+import {
+	formatCompact,
+	formatTitle,
+	getKey,
+	getParent,
+	getRange,
+	isLevel,
+	type Level,
+	move,
+	type Period,
+} from "../lib/calendar/logic/period";
 
 function period(level: Level, date: string): Period {
 	return { level, date: parseIsoDate(date) };
@@ -83,5 +93,31 @@ describe("getKey", () => {
 
 	it("gives the same key for every day in a week", () => {
 		expect(getKey(period("week", "2026-11-23"))).toBe(getKey(period("week", "2026-11-29")));
+	});
+});
+
+describe("formatTitle", () => {
+	it.each([
+		[period("year", "2026-12-01"), "2026"],
+		[period("month", "2026-11-05"), "November 2026"],
+		[period("week", "2026-11-23"), "Uke 48 · 23.–29. november 2026"],
+		[period("week", "2026-11-30"), "Uke 49 · 30. november – 6. desember 2026"],
+		[period("week", "2026-12-28"), "Uke 53 · 28. desember 2026 – 3. januar 2027"],
+		[period("day", "2026-12-01"), "Tirsdag 1. desember 2026"],
+	])("%o → %s", (p, title) => {
+		expect(formatTitle(p)).toBe(title);
+	});
+});
+
+describe("formatCompact", () => {
+	it.each([
+		[period("year", "2026-12-01"), "2026"],
+		[period("month", "2026-11-05"), "Nov 2026"],
+		[period("week", "2026-11-23"), "Uke 48 · 23.–29. nov"],
+		[period("week", "2026-11-30"), "Uke 49 · 30. nov–6. des"],
+		[period("week", "2026-12-28"), "Uke 53 · 28. des–3. jan"],
+		[period("day", "2026-12-01"), "Tir 1. des"],
+	])("%o → %s", (p, title) => {
+		expect(formatCompact(p)).toBe(title);
 	});
 });
