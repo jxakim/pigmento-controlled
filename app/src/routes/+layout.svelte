@@ -1,33 +1,36 @@
 <script lang="ts">
-import "../app.css";
-import "@digdir/designsystemet-web";
-import "@digdir/designsystemet-css";
-import "../../designsystemet/themes/pigmento.css";
+	import "../app.css";
+	import "@digdir/designsystemet-web";
+	import "@digdir/designsystemet-css";
+	import "../../designsystemet/themes/pigmento.css";
 
-import favicon from "#lib/assets/favicon.png";
-import Sidebar from "#lib/components/layout/Sidebar.svelte";
-import { onNavigate } from "$app/navigation";
-import type { LayoutProps } from "./$types";
+	import favicon from "#lib/assets/favicon.png";
+	import Sidebar from "#lib/components/layout/Sidebar.svelte";
+	import { onNavigate } from "$app/navigation";
+	import type { LayoutProps } from "./$types";
 
-let { children }: LayoutProps = $props();
+	let { children }: LayoutProps = $props();
 
-onNavigate((navigation) => {
-	const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-	if (!document.startViewTransition || prefersReducedMotion) {
-		return;
-	}
+	onNavigate((navigation) => {
+		const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		if (!document.startViewTransition || prefersReducedMotion) {
+			return;
+		}
 
-	return new Promise((resolve) => {
-		document.startViewTransition(async () => {
-			resolve();
-			await navigation.complete;
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
 		});
 	});
-});
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link
+		rel="icon"
+		href={favicon}
+	>
 	<title>Pigmento</title>
 </svelte:head>
 
@@ -51,7 +54,11 @@ onNavigate((navigation) => {
 	}
 
 	@media (width < 57.5rem) {
-		.layout { display: block; }
-		.content { padding-bottom: var(--pg-bottom-bar-space); }
+		.layout {
+			display: block;
+		}
+		.content {
+			padding-bottom: var(--pg-bottom-bar-space);
+		}
 	}
 </style>

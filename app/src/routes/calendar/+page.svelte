@@ -1,30 +1,55 @@
 <script lang="ts">
-import { formatAddress, parseAddress } from "#lib/calendar/logic/address.ts";
-import { formatIsoDate } from "#lib/calendar/logic/dates.ts";
-import { levels, move, type Period } from "#lib/calendar/logic/period.ts";
-import { goto } from "$app/navigation";
-import { page } from "$app/state";
+	import { formatAddress, parseAddress } from "#lib/calendar/logic/address.ts";
+	import { today } from "#lib/calendar/logic/dates.ts";
+	import { getParent, move, type Period } from "#lib/calendar/logic/period.ts";
+	import { swipe } from "#lib/calendar/swipe.ts";
+	import CalendarToolbar from "#lib/components/calendar/CalendarToolbar.svelte";
+	import { goto } from "$app/navigation";
+	import { page } from "$app/state";
 
-function today(): Date {
-	const now = new Date();
-	return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-}
+	const period: Period = $derived(parseAddress(page.url.searchParams) ?? { level: "month", date: today() });
 
-const period: Period = $derived(parseAddress(page.url.searchParams) ?? { level: "month", date: today() });
+	// Back always goes one level up, to the period the current date is in (day → week → month → year)
+	const parent = $derived(getParent(period));
 
-function show(next: Period) {
-	goto(formatAddress(next), { replace: true, reset: false });
-}
+	function show(next: Period) {
+		goto(formatAddress(next), { replace: true, reset: false });
+	}
+
+	function showParent() {
+		if (parent) show(parent);
+	}
 </script>
 
 <div class="calendar">
-	<p>{period.level} · {formatIsoDate(period.date)}</p>
-
-	<button type="button" onclick={() => show(move(period, -1))}>‹</button>
-	<button type="button" onclick={() => show({ level: period.level, date: today() })}>I dag</button>
-	<button type="button" onclick={() => show(move(period, 1))}>›</button>
-
-	{#each levels as level}
-		<button type="button" onclick={() => show({ level, date: period.date })}>{level}</button>
-	{/each}
+	<CalendarToolbar
+		{period}
+		backLevel={parent?.level}
+		onnavigate={show}
+		onback={showParent}
+	/>
+	<section
+		class="view"
+		{@attach swipe((direction) => show(move(period, direction === "next" ? 1 : -1)))}
+	>
+		{period.level}-visning kommer her
+	</section>
 </div>
+
+<style>
+	.view {
+		/* Let the browser scroll vertically, but leave horizontal movement to the swipe */
+		touch-action: pan-y;
+		min-height: 20rem;
+	}
+
+	.calendar {
+		padding: 1rem;
+	}
+
+	@media (width >= 57.5rem) {
+		.calendar {
+			padding: 2rem;
+		}
+	}
+</style>
