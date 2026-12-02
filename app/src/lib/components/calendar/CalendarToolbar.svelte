@@ -16,7 +16,7 @@
 </script>
 
 <header class="toolbar">
-	<div class="top">
+	<div class="toolbar-top">
 		{#if backLevel}
 			<button
 				type="button"
@@ -25,20 +25,25 @@
 				aria-label="Tilbake til {levelNames[backLevel].toLowerCase()}"
 				onclick={onback}
 			>
-				‹ {levelNames[backLevel]}
+				<span
+					class="material-symbols-outlined"
+					aria-hidden="true"
+				>
+					arrow_back
+				</span>
 			</button>
 		{/if}
 
 		<h1
-			class="title ds-heading"
+			class="toolbar-title ds-heading"
 			data-size="md"
 			aria-live="polite"
 		>
-			<span class="long">{formatTitle(period)}</span>
-			<span class="compact">{formatCompact(period)}</span>
+			<span class="toolbar-title-long">{formatTitle(period)}</span>
+			<span class="toolbar-title-compact">{formatCompact(period)}</span>
 		</h1>
 
-		<div class="steps">
+		<div class="toolbar-steps">
 			<button
 				type="button"
 				class="ds-button"
@@ -46,7 +51,12 @@
 				aria-label="Forrige {unit}"
 				onclick={() => onnavigate(move(period, -1))}
 			>
-				‹
+				<span
+					class="material-symbols-outlined"
+					aria-hidden="true"
+				>
+					chevron_left
+				</span>
 			</button>
 
 			<button
@@ -65,12 +75,17 @@
 				aria-label="Neste {unit}"
 				onclick={() => onnavigate(move(period, 1))}
 			>
-				›
+				<span
+					class="material-symbols-outlined"
+					aria-hidden="true"
+				>
+					chevron_right
+				</span>
 			</button>
 		</div>
 	</div>
 
-	<fieldset class="views">
+	<fieldset class="toolbar-views">
 		<legend class="visually-hidden">Visning</legend>
 
 		{#each levels as level}
@@ -95,29 +110,37 @@
 		gap: 0.75rem;
 	}
 
-	.top {
+	.toolbar-top {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.5rem;
 	}
 
-	.title {
-		flex: 1;
-		margin: 0;
-		text-align: center;
+	.toolbar-steps {
+		display: flex;
+		align-items: center;
 	}
 
-	.long {
+	.toolbar-title {
+		margin: 0;
+		text-align: left;
+	}
+
+	.toolbar-title-long {
 		display: none;
 	}
 
-	.views {
+	.toolbar-views {
 		display: flex;
 		min-inline-size: 0;
 		margin: 0;
 		padding: 0;
 		border: 0;
+	}
+
+	.toolbar-views button {
+		flex: 1;
 	}
 
 	.visually-hidden {
@@ -129,10 +152,6 @@
 		white-space: nowrap;
 	}
 
-	.views button {
-		flex: 1;
-	}
-
 	@media (width >= 57.5rem) {
 		.toolbar {
 			flex-direction: row;
@@ -140,7 +159,7 @@
 			justify-content: space-between;
 		}
 
-		.top {
+		.toolbar-top {
 			justify-content: flex-start;
 			gap: 1.5rem;
 		}
@@ -149,20 +168,20 @@
 			display: none;
 		}
 
-		.title {
+		.toolbar-title {
 			flex: none;
 			text-align: start;
 		}
 
-		.long {
+		.toolbar-title-long {
 			display: inline;
 		}
 
-		.compact {
+		.toolbar-title-compact {
 			display: none;
 		}
 
-		.views button {
+		.toolbar-views button {
 			flex: none;
 		}
 	}

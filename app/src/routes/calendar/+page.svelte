@@ -42,4 +42,14 @@
 		touch-action: pan-y;
 		min-height: 20rem;
 	}
+
+	.calendar {
+		padding: 1rem;
+	}
+
+	@media (width >= 57.5rem) {
+		.calendar {
+			padding: 2rem;
+		}
+	}
 </style>
