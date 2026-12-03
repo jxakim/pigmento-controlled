@@ -4,6 +4,7 @@
 	import { getParent, move, type Period } from "#lib/calendar/logic/period.ts";
 	import { swipe } from "#lib/calendar/swipe.ts";
 	import CalendarToolbar from "#lib/components/calendar/CalendarToolbar.svelte";
+	import MonthGrid from "#lib/components/calendar/MonthGrid.svelte";
 	import { goto } from "$app/navigation";
 	import { page } from "$app/state";
 
@@ -28,22 +29,42 @@
 		onnavigate={show}
 		onback={showParent}
 	/>
+	<hr
+		class="ds-divider"
+		aria-hidden="true"
+	>
 	<section
 		class="view"
 		{@attach swipe((direction) => show(move(period, direction === "next" ? 1 : -1)))}
 	>
-		{period.level}-visning kommer her
+		{#if period.level === "month"}
+			<MonthGrid
+				date={period.date}
+				onselect={(date) => show({ level: "month", date })}
+			/>
+		{:else}
+			{period.level}-visning kommer her
+		{/if}
 	</section>
 </div>
 
 <style>
 	.view {
+		/* Take the space the toolbar leaves over, but never more */
+		flex: 1;
+		min-height: 0rem;
+		overflow: auto;
+
 		/* Let the browser scroll vertically, but leave horizontal movement to the swipe */
 		touch-action: pan-y;
-		min-height: 20rem;
 	}
 
 	.calendar {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		/* Exactly one screen high. On mobile, minus the bottom bar (the variable is 0 on desktop) */
+		height: calc(100dvh - var(--pg-bottom-bar-space));
 		padding: 1rem;
 	}
 
