@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { today } from "#lib/calendar/logic/dates.ts";
+	import { today, isSameDay } from "#lib/calendar/logic/dates.ts";
 	import { formatCompact, formatTitle, type Level, levels, move, type Period } from "#lib/calendar/logic/period.ts";
 
 	type Props = {
@@ -13,6 +13,13 @@
 
 	const levelNames: Record<Level, string> = { year: "År", month: "Måned", week: "Uke", day: "Dag" };
 	const unit = $derived(levelNames[period.level].toLowerCase());
+
+	const isToday = $derived(isSameDay(period.date, today()));
+
+	function showToday() {
+		if (isToday) return;
+		onnavigate({ level: period.level, date: today() });
+	}
 </script>
 
 <header class="toolbar">
@@ -68,7 +75,8 @@
 			<button
 				type="button"
 				class="ds-button"
-				data-variant="secondary"
+				data-variant="tertiary"
+				aria-disabled={isToday}
 				onclick={() => onnavigate({ level: period.level, date: today() })}
 			>
 				I dag
@@ -115,6 +123,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
+	}
+
+	.toolbar .material-symbols-outlined {
+		font-size: 1.25rem;
+		font-variation-settings: "wght" 300;
 	}
 
 	.toolbar-top {
