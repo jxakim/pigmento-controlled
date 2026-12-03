@@ -21,6 +21,7 @@ function toCalendarItem(shift: WorkShift): CalendarItem {
 export function createWorkHoursLayer(getWorkHours: () => WorkShift[]): CalendarLayer {
 	return {
 		id: "workHours",
+		label: "Arbeidstid",
 		getItems(range) {
 			return itemsInRange(getWorkHours().map(toCalendarItem), range);
 		},

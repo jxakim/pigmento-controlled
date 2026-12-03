@@ -17,6 +17,7 @@ function toCalendarItem(appointment: Appointment): CalendarItem {
 export function createAppointmentsLayer(getAppointments: () => Appointment[]): CalendarLayer {
 	return {
 		id: "appointments",
+		label: "Avtaler",
 		getItems(range) {
 			return itemsInRange(getAppointments().map(toCalendarItem), range);
 		},
