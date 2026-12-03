@@ -3,6 +3,6 @@ import type { Range } from "../logic/period";
 
 export type CalendarLayer = {
 	id: string;
-	label: string; // shown in the legend, e.g. "Avtaler"
+	label: string;
 	getItems(range: Range): CalendarItem[];
 };
