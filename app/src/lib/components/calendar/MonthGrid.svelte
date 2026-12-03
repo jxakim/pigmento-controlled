@@ -66,6 +66,7 @@
 		--dsc-button-size: auto;
 		--dsc-button-padding: 0.5rem;
 		--dsc-button-color: var(--ds-color-text-default);
+		--dsc-button-background--active: transparent;
 		width: auto;
 		height: auto;
 		align-items: flex-start;
