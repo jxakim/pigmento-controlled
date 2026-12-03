@@ -3,7 +3,6 @@
 	import type { CalendarLayer } from "#lib/calendar/layers/layer.ts";
 
 	type Props = {
-		// The visible layers, so the legend always matches the dots
 		layers: CalendarLayer[];
 	};
 
@@ -43,8 +42,7 @@
 		align-items: center;
 		gap: 0.375rem;
 	}
-
-	/* Same size and colour source as the dots in MonthGrid */
+	
 	.dot {
 		width: 0.5rem;
 		height: 0.5rem;

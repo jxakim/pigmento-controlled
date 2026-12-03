@@ -23,7 +23,7 @@ function toCalendarItem(day: NotificationDay): CalendarItem {
 export function createNotificationDaysLayer(getNotificationDays: () => NotificationDay[]): CalendarLayer {
 	return {
 		id: "notificationDays",
-		label: "Varseldager",
+		label: "Varsler",
 		getItems(range) {
 			return itemsInRange(getNotificationDays().map(toCalendarItem).filter(isValidItem), range);
 		},

@@ -72,7 +72,7 @@
 	.calendar {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: 1.5rem;
 		/* Exactly one screen high. On mobile, minus the bottom bar (the variable is 0 on desktop) */
 		height: calc(100dvh - var(--pg-bottom-bar-space));
 		padding: 1rem;
