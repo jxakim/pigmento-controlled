@@ -13,7 +13,10 @@
 
 	onNavigate((navigation) => {
 		const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-		if (!document.startViewTransition || prefersReducedMotion) {
+		// Same page, new search params (e.g. the calendar's ‹ › and view buttons): change instantly
+		const samePage = navigation.from?.url.pathname === navigation.to?.url.pathname;
+
+		if (!document.startViewTransition || prefersReducedMotion || samePage) {
 			return;
 		}
 

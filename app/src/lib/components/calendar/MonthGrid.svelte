@@ -15,7 +15,7 @@
 	const now = today();
 </script>
 
-<div class="grid-month">
+<div class="grid-month" data-color="neutral">
 	{#each weekdays as weekday}
 		<!-- Screen readers get the weekday from each day's aria-label instead -->
 		<span
@@ -30,7 +30,8 @@
 		{#if day}
 			<button
 				type="button"
-				class="day"
+				class="ds-button day"
+				data-variant="tertiary"
 				aria-label={formatTitle({ level: "day", date: day })}
 				aria-current={isSameDay(day, now) ? "date" : undefined}
 				aria-pressed={isSameDay(day, date)}
@@ -58,20 +59,16 @@
 	.weekday {
 		text-align: center;
 		font-size: 0.875rem;
-		opacity: 0.7;
+		color: var(--ds-color-text-subtle);
 	}
 
 	.day {
-		display: flex;
+		--dsc-button-size: auto;
+		--dsc-button-padding: 0.5rem;
+		--dsc-button-color: var(--ds-color-text-default);
+		width: auto;
+		height: auto;
 		align-items: flex-start;
-		justify-content: center;
-		padding: 0.5rem;
-		border: none;
-		border-radius: 0.5rem;
-		background: none;
-		color: inherit;
-		font: inherit;
-		cursor: pointer;
 	}
 
 	.day-number {

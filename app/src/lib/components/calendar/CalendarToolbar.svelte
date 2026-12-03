@@ -100,7 +100,7 @@
 		</div>
 	</div>
 
-	<fieldset class="toolbar-views">
+	<fieldset class="toolbar-views" data-color="brand1">
 		<legend class="visually-hidden">Visning</legend>
 
 		{#each levels as level}
@@ -166,6 +166,10 @@
 
 	.toolbar-views button {
 		flex: 1;
+	}
+
+	.toolbar-views button[aria-pressed="false"] {
+		--dsc-button-color: var(--ds-color-neutral-text-default);
 	}
 
 	.visually-hidden {

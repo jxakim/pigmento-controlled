@@ -102,8 +102,8 @@
 		gap: 0.75rem;
 		min-height: 2.75rem;
 		padding: 0.7rem 0.75rem;
-		border-radius: var(--pg-button-radius);
-		color: var(--pg-sidebar-text);
+		border-radius: var(--ds-border-radius-lg);
+		color: var(--ds-color-neutral-base-contrast-subtle);
 		font-size: 0.9375rem;
 		font-weight: 500;
 		text-decoration: none;
@@ -121,15 +121,15 @@
 	}
 
 	.ds-divider {
-		border-color: var(--pg-sidebar-line);
+		border-color: var(--ds-color-neutral-base-active);
 	}
 
 	/* Only desktop features */
 	@media (width >= 57.5rem) {
 		.sidebar-link:hover,
 		.sidebar-link[aria-current="page"] {
-			background: var(--pg-sidebar-hover);
-			color: #ffffff;
+			background: var(--ds-color-neutral-base-hover);
+			color: var(--ds-color-neutral-base-contrast-default);
 		}
 
 		.sidebar {
@@ -139,8 +139,9 @@
 			flex: 0 0 20rem;
 			gap: 2rem;
 			padding: 1.75rem 1rem;
+			/* Text and hover use neutral's base-contrast / base tokens, which are made for dark surfaces */
 			background: var(--pg-sidebar);
-			color: #f1f3f2;
+			color: var(--ds-color-neutral-base-contrast-default);
 		}
 	}
 
@@ -182,7 +183,6 @@
 			justify-content: center;
 			gap: 0.2rem;
 			height: var(--pg-bottom-bar-height);
-			color: var(--pg-sidebar-text);
 			font-size: 0.6rem;
 			text-decoration: none;
 			border-radius: 0;
@@ -190,7 +190,7 @@
 
 		.sidebar-link[aria-current="page"] {
 			box-shadow: inset 0 0.2rem 0 var(--ds-color-surface-active);
-			color: #ffffff;
+			color: var(--ds-color-neutral-base-contrast-default);
 		}
 	}
 </style>
