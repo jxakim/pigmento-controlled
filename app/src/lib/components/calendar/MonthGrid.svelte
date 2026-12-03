@@ -15,7 +15,10 @@
 	const now = today();
 </script>
 
-<div class="grid-month" data-color="neutral">
+<div
+	class="grid-month"
+	data-color="neutral"
+>
 	{#each weekdays as weekday}
 		<!-- Screen readers get the weekday from each day's aria-label instead -->
 		<span

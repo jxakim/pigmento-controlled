@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { today, isSameDay } from "#lib/calendar/logic/dates.ts";
+	import { isSameDay, today } from "#lib/calendar/logic/dates.ts";
 	import { formatCompact, formatTitle, type Level, levels, move, type Period } from "#lib/calendar/logic/period.ts";
 
 	type Props = {
@@ -77,7 +77,7 @@
 				class="ds-button"
 				data-variant="tertiary"
 				aria-disabled={isToday}
-				onclick={() => onnavigate({ level: period.level, date: today() })}
+				onclick={showToday}
 			>
 				I dag
 			</button>
@@ -100,7 +100,10 @@
 		</div>
 	</div>
 
-	<fieldset class="toolbar-views" data-color="brand1">
+	<fieldset
+		class="toolbar-views"
+		data-color="brand1"
+	>
 		<legend class="visually-hidden">Visning</legend>
 
 		{#each levels as level}
