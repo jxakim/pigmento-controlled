@@ -29,6 +29,10 @@
 		onnavigate={show}
 		onback={showParent}
 	/>
+	<hr
+		class="ds-divider"
+		aria-hidden="true"
+	>
 	<section
 		class="view"
 		{@attach swipe((direction) => show(move(period, direction === "next" ? 1 : -1)))}
