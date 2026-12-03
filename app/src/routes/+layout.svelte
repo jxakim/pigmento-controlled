@@ -11,6 +11,16 @@
 
 	let { children }: LayoutProps = $props();
 
+	// Pinch-zoom is turned off on purpose: the app has one user who doesn't need it, and zooming
+	// breaks the app-like PWA layout. If that changes, remove this and user-scalable=no in app.html
+	// (WCAG 1.4.4). iPhone ignores user-scalable=no, so Safari's own gesture event is stopped here.
+	$effect(() => {
+		const preventZoom = (event: Event) => event.preventDefault();
+		document.addEventListener("gesturestart", preventZoom);
+
+		return () => document.removeEventListener("gesturestart", preventZoom);
+	});
+
 	onNavigate((navigation) => {
 		const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 		// Same page, new search params (e.g. the calendar's ‹ › and view buttons): change instantly
