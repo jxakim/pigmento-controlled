@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { formatAddress, parseAddress } from "#lib/calendar/logic/address.ts";
 	import { today } from "#lib/calendar/logic/dates.ts";
-	import { getParent, move, type Period } from "#lib/calendar/logic/period.ts";
+	import { groupByDay } from "#lib/calendar/logic/items.ts";
+	import { getParent, getRange, move, type Period } from "#lib/calendar/logic/period.ts";
+	import { getVisibleLayers } from "#lib/calendar/state/layerRegistry.svelte.ts";
 	import { swipe } from "#lib/calendar/swipe.ts";
+	import CalendarLegend from "#lib/components/calendar/CalendarLegend.svelte";
 	import CalendarToolbar from "#lib/components/calendar/CalendarToolbar.svelte";
 	import MonthGrid from "#lib/components/calendar/MonthGrid.svelte";
 	import { goto } from "$app/navigation";
@@ -12,6 +15,9 @@
 
 	// Back always goes one level up, to the period the current date is in (day → week → month → year)
 	const parent = $derived(getParent(period));
+
+	const layers = $derived(getVisibleLayers());
+	const itemsByDay = $derived(groupByDay(layers.flatMap((layer) => layer.getItems(getRange(period)))));
 
 	function show(next: Period) {
 		goto(formatAddress(next), { replace: true, reset: false });
@@ -33,6 +39,9 @@
 		class="ds-divider"
 		aria-hidden="true"
 	>
+	{#if period.level === "month"}
+		<CalendarLegend {layers} />
+	{/if}
 	<section
 		class="view"
 		{@attach swipe((direction) => show(move(period, direction === "next" ? 1 : -1)))}
@@ -40,6 +49,7 @@
 		{#if period.level === "month"}
 			<MonthGrid
 				date={period.date}
+				{itemsByDay}
 				onselect={(date) => show({ level: "month", date })}
 			/>
 		{:else}

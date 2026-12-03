@@ -1,18 +1,32 @@
 <script lang="ts">
-	import { getMonthGridDays, isSameDay, today } from "#lib/calendar/logic/dates.ts";
+	import { layerColors } from "#lib/calendar/colors.ts";
+	import { formatIsoDate, getMonthGridDays, isSameDay, today } from "#lib/calendar/logic/dates.ts";
+	import type { CalendarItem } from "#lib/calendar/logic/items.ts";
 	import { formatTitle } from "#lib/calendar/logic/period.ts";
 
 	type Props = {
-		// The selected day. The grid shows the month this day is in
 		date: Date;
+		// The visible layers' items, grouped by day ("2026-12-14")
+		itemsByDay: Map<string, CalendarItem[]>;
 		onselect: (date: Date) => void;
 	};
 
-	const { date, onselect }: Props = $props();
+	const { date, itemsByDay, onselect }: Props = $props();
 
 	const weekdays = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
 	const days = $derived(getMonthGridDays(date.getFullYear(), date.getMonth()));
 	const now = today();
+
+	function getLayers(items: CalendarItem[]): string[] {
+		return [...new Set(items.map((item) => item.layer))];
+	}
+
+	function describeDay(day: Date, items: CalendarItem[]): string {
+		const title = formatTitle({ level: "day", date: day });
+		if (items.length === 0) return title;
+
+		return `${title}, ${items.length} ${items.length === 1 ? "oppføring" : "oppføringer"}`;
+	}
 </script>
 
 <div
@@ -20,7 +34,6 @@
 	data-color="neutral"
 >
 	{#each weekdays as weekday}
-		<!-- Screen readers get the weekday from each day's aria-label instead -->
 		<span
 			class="weekday"
 			aria-hidden="true"
@@ -31,17 +44,29 @@
 
 	{#each days as day, index (index)}
 		{#if day}
+			{@const items = itemsByDay.get(formatIsoDate(day)) ?? []}
 			<button
 				type="button"
 				class="ds-button day"
 				data-variant="tertiary"
-				aria-label={formatTitle({ level: "day", date: day })}
+				aria-label={describeDay(day, items)}
 				aria-current={isSameDay(day, now) ? "date" : undefined}
 				aria-pressed={isSameDay(day, date)}
 				onclick={() => onselect(day)}
 			>
 				<span class="day-number">
 					{day.getDate()}
+				</span>
+				<span
+					class="dots"
+					aria-hidden="true"
+				>
+					{#each getLayers(items) as layer (layer)}
+						<span
+							class="dot"
+							style:--dot-color={layerColors[layer]}
+						></span>
+					{/each}
 				</span>
 			</button>
 		{:else}
@@ -70,9 +95,11 @@
 		--dsc-button-padding: 0.5rem;
 		--dsc-button-color: var(--ds-color-text-default);
 		--dsc-button-background--active: transparent;
+		flex-direction: column;
+		justify-content: flex-start;
+		gap: 0.25rem;
 		width: auto;
 		height: auto;
-		align-items: flex-start;
 	}
 
 	.day-number {
@@ -91,5 +118,19 @@
 	.day[aria-pressed="true"] .day-number {
 		background: var(--ds-color-base-default);
 		color: var(--ds-color-base-contrast-default);
+	}
+
+	.dots {
+		display: flex;
+		gap: 0.125rem;
+		height: 0.375rem;
+	}
+
+	.dot {
+		width: 0.375rem;
+		height: 0.375rem;
+		border-radius: 50%;
+		/* Set per dot from layerColors in colors.ts */
+		background: var(--dot-color);
 	}
 </style>
