@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type CalendarItem, groupByDay, itemsInRange, splitByDay } from "../lib/calendar/logic/items";
+import { type CalendarItem, formatTimeRange, groupByDay, itemsInRange, splitByDay } from "../lib/calendar/logic/items";
 
 function item(start: string, end: string, id = "a"): CalendarItem {
 	return { id, layer: "appointments", start, end, label: id, kind: "test" };
@@ -70,6 +70,21 @@ describe("itemsInRange", () => {
 	it("returns nothing for an empty range", () => {
 		const empty = { start: new Date(2026, 10, 6), end: new Date(2026, 10, 6) };
 		expect(itemsInRange([item("2026-11-05T22:00", "2026-11-06T02:00")], empty)).toEqual([]);
+	});
+});
+
+describe("formatTimeRange", () => {
+	it("shows start and end on the same day", () => {
+		expect(formatTimeRange(item("2026-11-05T10:00", "2026-11-05T14:30"))).toBe("10:00–14:30");
+	});
+
+	it("shows an end at midnight as 24:00", () => {
+		expect(formatTimeRange(item("2026-11-05T22:00", "2026-11-06T00:00"))).toBe("22:00–24:00");
+	});
+
+	it("shows an all-day item as the whole day", () => {
+		const allDay = { ...item("2026-11-05T00:00", "2026-11-06T00:00"), allDay: true };
+		expect(formatTimeRange(allDay)).toBe("Hele dagen");
 	});
 });
 
