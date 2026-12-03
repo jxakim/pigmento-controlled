@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type CalendarItem, itemsInRange, splitByDay } from "../lib/calendar/logic/items";
+import { type CalendarItem, groupByDay, itemsInRange, splitByDay } from "../lib/calendar/logic/items";
 
 function item(start: string, end: string, id = "a"): CalendarItem {
 	return { id, layer: "appointments", start, end, label: id, kind: "test" };
@@ -70,5 +70,52 @@ describe("itemsInRange", () => {
 	it("returns nothing for an empty range", () => {
 		const empty = { start: new Date(2026, 10, 6), end: new Date(2026, 10, 6) };
 		expect(itemsInRange([item("2026-11-05T22:00", "2026-11-06T02:00")], empty)).toEqual([]);
+	});
+});
+
+// Turns the map into { "2026-11-05": ["a", "b"] }, so expectations are short and readable
+function ids(byDay: Map<string, CalendarItem[]>): Record<string, string[]> {
+	return Object.fromEntries([...byDay].map(([day, items]) => [day, items.map((i) => i.id)]));
+}
+
+describe("groupByDay", () => {
+	it("returns an empty map when there are no items", () => {
+		expect(groupByDay([]).size).toBe(0);
+	});
+
+	it("groups items by the date they start on, in the order they came", () => {
+		const items = [
+			item("2026-11-05T10:00", "2026-11-05T11:00", "a"),
+			item("2026-11-06T09:00", "2026-11-06T10:00", "b"),
+			item("2026-11-05T14:00", "2026-11-05T15:00", "c"),
+		];
+
+		expect(ids(groupByDay(items))).toEqual({
+			"2026-11-05": ["a", "c"],
+			"2026-11-06": ["b"],
+		});
+	});
+
+	it("puts an item crossing midnight on both days, as that day's part", () => {
+		const byDay = groupByDay([item("2026-11-05T22:00", "2026-11-06T02:00")]);
+
+		expect(times(byDay.get("2026-11-05") ?? [])).toEqual(["2026-11-05T22:00 2026-11-06T00:00"]);
+		expect(times(byDay.get("2026-11-06") ?? [])).toEqual(["2026-11-06T00:00 2026-11-06T02:00"]);
+	});
+
+	it("puts a three-day item on all three days", () => {
+		const byDay = groupByDay([item("2026-11-05T12:00", "2026-11-07T12:00")]);
+
+		expect([...byDay.keys()]).toEqual(["2026-11-05", "2026-11-06", "2026-11-07"]);
+	});
+
+	it("does not put an item ending at 24:00 on the next day", () => {
+		const byDay = groupByDay([item("2026-11-05T18:00", "2026-11-06T00:00")]);
+
+		expect([...byDay.keys()]).toEqual(["2026-11-05"]);
+	});
+
+	it("skips invalid items", () => {
+		expect(groupByDay([item("bad", "zzz")]).size).toBe(0);
 	});
 });

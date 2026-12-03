@@ -38,6 +38,21 @@ export function itemsInRange(items: CalendarItem[], range: Range): CalendarItem[
 	return items.filter((item) => item.end > rangeStart && item.start < rangeEnd);
 }
 
+export function groupByDay(items: CalendarItem[]): Map<string, CalendarItem[]> {
+	const byDay = new Map<string, CalendarItem[]>();
+
+	for (const segment of items.flatMap(splitByDay)) {
+		// "2026-11-05T22:00" → "2026-11-05"
+		const day = segment.start.slice(0, 10);
+		const itemsOnDay = byDay.get(day) ?? [];
+
+		itemsOnDay.push(segment);
+		byDay.set(day, itemsOnDay);
+	}
+
+	return byDay;
+}
+
 export function splitByDay(item: CalendarItem): CalendarItem[] {
 	const segments: CalendarItem[] = [];
 	let start = item.start;
