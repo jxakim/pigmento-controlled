@@ -56,7 +56,7 @@
 		overflow: auto;
 
 		/* Let the browser scroll vertically, but leave horizontal movement to the swipe */
-		touch-action: pan-y pinch-zoom;
+		touch-action: pan-y;
 	}
 
 	.calendar {

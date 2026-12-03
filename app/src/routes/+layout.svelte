@@ -13,12 +13,22 @@
 
 	// Pinch-zoom is turned off on purpose: the app has one user who doesn't need it, and zooming
 	// breaks the app-like PWA layout. If that changes, remove this and user-scalable=no in app.html
-	// (WCAG 1.4.4). iPhone ignores user-scalable=no, so Safari's own gesture event is stopped here.
+	// (WCAG 1.4.4), touch-action in app.css and these listeners.
+	// iPhone ignores user-scalable=no, so two-finger moves and Safari's own gesture event are stopped here.
 	$effect(() => {
 		const preventZoom = (event: Event) => event.preventDefault();
-		document.addEventListener("gesturestart", preventZoom);
+		const preventPinch = (event: TouchEvent) => {
+			if (event.touches.length > 1) event.preventDefault();
+		};
 
-		return () => document.removeEventListener("gesturestart", preventZoom);
+		document.addEventListener("gesturestart", preventZoom);
+		// passive: false is needed, otherwise the browser ignores preventDefault on touchmove
+		document.addEventListener("touchmove", preventPinch, { passive: false });
+
+		return () => {
+			document.removeEventListener("gesturestart", preventZoom);
+			document.removeEventListener("touchmove", preventPinch);
+		};
 	});
 
 	onNavigate((navigation) => {
