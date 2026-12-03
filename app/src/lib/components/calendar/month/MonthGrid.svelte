@@ -6,7 +6,6 @@
 
 	type Props = {
 		date: Date;
-		// The visible layers' items, grouped by day ("2026-12-14")
 		itemsByDay: Map<string, CalendarItem[]>;
 		onselect: (date: Date) => void;
 	};
@@ -35,7 +34,7 @@
 >
 	{#each weekdays as weekday}
 		<span
-			class="weekday"
+			class="weekday pg-subtle"
 			aria-hidden="true"
 		>
 			{weekday}
@@ -63,7 +62,7 @@
 				>
 					{#each getLayers(items) as layer (layer)}
 						<span
-							class="dot"
+							class="pg-dot"
 							style:--dot-color={layerColors[layer]}
 						></span>
 					{/each}
@@ -79,25 +78,24 @@
 	.grid-month {
 		display: grid;
 		grid-template-columns: repeat(7, 1fr);
-		/* One header row, then six rows of days that share the space but never get lower than 2rem */
 		grid-template-rows: auto repeat(6, minmax(2rem, 1fr));
 		gap: 0.25rem;
+		height: 100%;
 	}
 
 	.weekday {
 		text-align: center;
 		font-size: 0.875rem;
-		color: var(--ds-color-text-subtle);
 	}
 
 	.day {
 		--dsc-button-size: auto;
-		--dsc-button-padding: 0.5rem;
+		--dsc-button-padding: 0.375rem;
 		--dsc-button-color: var(--ds-color-text-default);
 		--dsc-button-background--active: transparent;
 		flex-direction: column;
 		justify-content: flex-start;
-		gap: 0.25rem;
+		gap: 0.125rem;
 		width: auto;
 		height: auto;
 	}
@@ -120,17 +118,23 @@
 		color: var(--ds-color-base-contrast-default);
 	}
 
+	/* Always there, also when empty, so every cell has the same height */
 	.dots {
+		--dot-size: 0.375rem;
 		display: flex;
 		gap: 0.125rem;
-		height: 0.375rem;
+		height: var(--dot-size);
 	}
 
-	.dot {
-		width: 0.375rem;
-		height: 0.375rem;
-		border-radius: 50%;
-		/* Set per dot from layerColors in colors.ts */
-		background: var(--dot-color);
+	/* Low screens (e.g. 375 × 667): smaller days, so six rows fit without scrolling */
+	@media (height < 45rem) {
+		.day {
+			--dsc-button-padding: 0.125rem;
+		}
+
+		.day-number {
+			width: 1.5rem;
+			height: 1.5rem;
+		}
 	}
 </style>

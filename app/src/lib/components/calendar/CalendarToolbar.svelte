@@ -44,7 +44,7 @@
 		{/if}
 
 		<h1
-			class="toolbar-title ds-heading"
+			class="toolbar-title ds-heading pg-truncate"
 			data-size="sm"
 			aria-live="polite"
 		>
@@ -104,7 +104,7 @@
 		class="toolbar-views"
 		data-color="brand1"
 	>
-		<legend class="visually-hidden">Visning</legend>
+		<legend class="ds-sr-only">Visning</legend>
 
 		{#each levels as level}
 			<button
@@ -121,7 +121,6 @@
 </header>
 
 <style>
-	/* Mobile first: two rows, compact title */
 	.toolbar {
 		display: flex;
 		flex-direction: column;
@@ -148,11 +147,6 @@
 	.toolbar-title {
 		flex: 1;
 		min-width: 0;
-		margin: 0;
-		overflow: hidden;
-		white-space: nowrap;
-		text-align: left;
-		text-overflow: ellipsis;
 	}
 
 	.toolbar-title-long {
@@ -175,15 +169,6 @@
 		--dsc-button-color: var(--ds-color-neutral-text-default);
 	}
 
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
 	@media (width >= 57.5rem) {
 		.toolbar {
 			flex-direction: row;
@@ -202,7 +187,6 @@
 
 		.toolbar-title {
 			flex: none;
-			text-align: start;
 		}
 
 		.toolbar-title-long {
