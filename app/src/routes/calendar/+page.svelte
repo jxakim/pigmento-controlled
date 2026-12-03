@@ -46,15 +46,21 @@
 
 <style>
 	.view {
+		/* Take the space the toolbar leaves over, but never more */
+		flex: 1;
+		min-height: 0rem;
+		overflow: auto;
+
 		/* Let the browser scroll vertically, but leave horizontal movement to the swipe */
 		touch-action: pan-y;
-		min-height: 38rem;
 	}
 
 	.calendar {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+		/* Exactly one screen high. On mobile, minus the bottom bar (the variable is 0 on desktop) */
+		height: calc(100dvh - var(--pg-bottom-bar-space));
 		padding: 1rem;
 	}
 

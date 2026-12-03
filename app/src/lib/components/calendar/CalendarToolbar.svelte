@@ -22,6 +22,8 @@
 				type="button"
 				class="ds-button back"
 				data-variant="tertiary"
+				data-size="sm"
+				data-icon
 				aria-label="Tilbake til {levelNames[backLevel].toLowerCase()}"
 				onclick={onback}
 			>
@@ -36,18 +38,22 @@
 
 		<h1
 			class="toolbar-title ds-heading"
-			data-size="md"
+			data-size="sm"
 			aria-live="polite"
 		>
 			<span class="toolbar-title-long">{formatTitle(period)}</span>
 			<span class="toolbar-title-compact">{formatCompact(period)}</span>
 		</h1>
 
-		<div class="toolbar-steps">
+		<div
+			class="toolbar-steps"
+			data-size="sm"
+		>
 			<button
 				type="button"
 				class="ds-button"
 				data-variant="tertiary"
+				data-icon
 				aria-label="Forrige {unit}"
 				onclick={() => onnavigate(move(period, -1))}
 			>
@@ -72,6 +78,7 @@
 				type="button"
 				class="ds-button"
 				data-variant="tertiary"
+				data-icon
 				aria-label="Neste {unit}"
 				onclick={() => onnavigate(move(period, 1))}
 			>
@@ -114,7 +121,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem;
+		gap: 0.4rem;
 	}
 
 	.toolbar-steps {
@@ -123,8 +130,13 @@
 	}
 
 	.toolbar-title {
+		flex: 1;
+		min-width: 0;
 		margin: 0;
+		overflow: hidden;
+		white-space: nowrap;
 		text-align: left;
+		text-overflow: ellipsis;
 	}
 
 	.toolbar-title-long {

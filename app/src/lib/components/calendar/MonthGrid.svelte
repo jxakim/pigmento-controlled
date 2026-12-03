@@ -36,9 +36,9 @@
 				aria-pressed={isSameDay(day, date)}
 				onclick={() => onselect(day)}
 			>
-                <span class="day-number">
-                    {day.getDate()}
-                </span>
+				<span class="day-number">
+					{day.getDate()}
+				</span>
 			</button>
 		{:else}
 			<span class="blank"></span>
@@ -53,7 +53,6 @@
 		/* One header row, then six rows of days that share the space but never get lower than 2rem */
 		grid-template-rows: auto repeat(6, minmax(2rem, 1fr));
 		gap: 0.25rem;
-		height: 100%;
 	}
 
 	.weekday {
@@ -66,7 +65,7 @@
 		display: flex;
 		align-items: flex-start;
 		justify-content: center;
-		padding: 0.25rem;
+		padding: 0.5rem;
 		border: none;
 		border-radius: 0.5rem;
 		background: none;
@@ -75,21 +74,21 @@
 		cursor: pointer;
 	}
 
-    .day-number {
-        display: grid;
-        place-items: center;
-        width: 1.75rem;
-        height: 1.75rem;
-        border-radius: 50%;
-    }
+	.day-number {
+		display: grid;
+		place-items: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 50%;
+	}
 
-    .day[aria-current="date"] .day-number {
-        font-weight: bold;
-        background: var(--ds-color-brand1-surface-active);
-    }
+	.day[aria-current="date"] .day-number {
+		font-weight: bold;
+		background: var(--ds-color-brand1-base-default);
+	}
 
-    .day[aria-pressed="true"] .day-number {
-        background: var(--ds-color-brand1-base-contrast-default);
-        color: var(--ds-color-base-contrast-default);
-    }
+	.day[aria-pressed="true"] .day-number {
+		background: var(--ds-color-base-default);
+		color: var(--ds-color-base-contrast-default);
+	}
 </style>
