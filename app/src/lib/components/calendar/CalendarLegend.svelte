@@ -1,41 +1,116 @@
 <script lang="ts">
-	import { layerColors } from "#lib/calendar/colors.ts";
-	import type { CalendarLayer } from "#lib/calendar/layers/layer.ts";
+	import { type AppointmentTypeId, appointmentTypes } from "#lib/calendar/appointmentTypes.ts";
+	import { appointmentTypeColors } from "#lib/calendar/colors.ts";
+	import type { CalendarItem } from "#lib/calendar/logic/items.ts";
 
 	type Props = {
-		layers: CalendarLayer[];
+		appointments: CalendarItem[];
 	};
 
-	const { layers }: Props = $props();
+	const { appointments }: Props = $props();
+
+	const typeIds = Object.keys(appointmentTypes) as AppointmentTypeId[];
+
+	function count(type: AppointmentTypeId): number {
+		return appointments.filter((appointment) => appointment.kind === type).length;
+	}
 </script>
 
-<ul
-	class="legend ds-list--unstyled pg-subtle"
-	aria-label="Fargeforklaring"
+<section
+	class="legend"
+	aria-labelledby="legend-title"
 >
-	{#each layers as layer (layer.id)}
-		<li class="legend-item">
-			<span
-				class="pg-dot"
-				style:--dot-color={layerColors[layer.id]}
-				aria-hidden="true"
-			></span>
-			{layer.label}
-		</li>
-	{/each}
-</ul>
+	<div class="summary">
+		<h2
+			id="legend-title"
+			class="ds-heading"
+			data-size="2xs"
+		>
+			Fordeling
+		</h2>
+		<p class="pg-subtle">{appointments.length} {appointments.length === 1 ? "avtale" : "avtaler"}</p>
+		<div
+			class="bar"
+			aria-hidden="true"
+		>
+			{#each typeIds as type (type)}
+				<span
+					style:flex-grow={count(type)}
+					style:background={appointmentTypeColors[type].background}
+				></span>
+			{/each}
+		</div>
+	</div>
+
+	<ul class="ds-list--unstyled">
+		{#each typeIds as type (type)}
+			<li>
+				<span
+					class="pg-dot"
+					style:--dot-color={appointmentTypeColors[type].background}
+					aria-hidden="true"
+				></span>
+				{appointmentTypes[type].label}
+				<span class="count">{count(type)}</span>
+			</li>
+		{/each}
+	</ul>
+</section>
 
 <style>
 	.legend {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1rem;
 		font-size: 0.875rem;
 	}
 
-	.legend-item {
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		color: var(--ds-color-text-subtle);
+	}
+
+	li {
 		display: flex;
 		align-items: center;
 		gap: 0.375rem;
+	}
+
+	.summary,
+	.count {
+		display: none;
+	}
+
+	@media (width >= 57.5rem) {
+		.legend {
+			display: flex;
+			flex-direction: column;
+			gap: 1rem;
+		}
+
+		.summary {
+			display: flex;
+			flex-direction: column;
+			gap: 0.5rem;
+		}
+
+		.bar {
+			display: flex;
+			height: 0.5rem;
+			overflow: hidden;
+			border-radius: var(--ds-border-radius-full);
+			background: var(--ds-color-surface-tinted);
+		}
+
+		ul {
+			flex-direction: column;
+			gap: 0.5rem;
+			color: inherit;
+		}
+
+		.count {
+			display: inline;
+			margin-left: auto;
+			font-variant-numeric: tabular-nums;
+		}
 	}
 </style>

@@ -129,13 +129,11 @@
 
 	.toolbar .material-symbols-outlined {
 		font-size: 1.25rem;
-		font-variation-settings: "wght" 300;
 	}
 
 	.toolbar-top {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
 		gap: 0.4rem;
 	}
 
@@ -177,7 +175,6 @@
 		}
 
 		.toolbar-top {
-			justify-content: flex-start;
 			gap: 1.5rem;
 		}
 

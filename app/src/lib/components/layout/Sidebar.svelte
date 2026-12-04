@@ -54,10 +54,7 @@
 		</ul>
 	</nav>
 
-	<div
-		class="user"
-		data-variant="tertiary"
-	>
+	<div class="user">
 		<hr
 			aria-hidden="true"
 			class="ds-divider"
@@ -77,7 +74,6 @@
 
 <style>
 	.logo-container {
-		font-size: 2rem;
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
@@ -85,7 +81,6 @@
 	}
 
 	.logo-container > img {
-		display: block;
 		border-radius: 0.75rem;
 		object-fit: cover;
 	}
@@ -153,10 +148,7 @@
 
 	/* On mobile, the sidebar is moved to the bottom (BottomSidebar.svelte) */
 	@media (width < 57.5rem) {
-		.logo-container {
-			display: none;
-		}
-
+		.logo-container,
 		.user {
 			display: none;
 		}
@@ -180,14 +172,11 @@
 		}
 
 		.sidebar-link {
-			display: flex;
 			flex-direction: column;
-			align-items: center;
 			justify-content: center;
 			gap: 0.2rem;
 			height: var(--pg-bottom-bar-height);
 			font-size: 0.6rem;
-			text-decoration: none;
 			border-radius: 0;
 		}
 
