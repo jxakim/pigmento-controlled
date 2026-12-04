@@ -35,6 +35,7 @@
 <div
 	class="grid-month"
 	data-color="brand1"
+	style:--weeks={days.length / 7}
 >
 	{#each weekdays as weekday}
 		<span
@@ -46,56 +47,53 @@
 	{/each}
 
 	{#each days as day, index (index)}
-		{#if day}
-			{@const items = itemsByDay.get(formatIsoDate(day)) ?? []}
-			{@const appointments = items.filter((item) => item.layer === "appointments")}
-			<button
-				type="button"
-				class="ds-button day"
-				data-variant="tertiary"
-				aria-label={describeDay(day, items)}
-				aria-current={isSameDay(day, now) ? "date" : undefined}
-				aria-pressed={isSameDay(day, date)}
-				onclick={() => onselect(day)}
+		{@const items = itemsByDay.get(formatIsoDate(day)) ?? []}
+		{@const appointments = items.filter((item) => item.layer === "appointments")}
+		<button
+			type="button"
+			class="ds-button day"
+			class:outside={day.getMonth() !== date.getMonth()}
+			data-variant="tertiary"
+			aria-label={describeDay(day, items)}
+			aria-current={isSameDay(day, now) ? "date" : undefined}
+			aria-pressed={isSameDay(day, date)}
+			onclick={() => onselect(day)}
+		>
+			<span class="day-number">
+				{day.getDate()}
+			</span>
+			<span
+				class="dots"
+				aria-hidden="true"
 			>
-				<span class="day-number">
-					{day.getDate()}
-				</span>
-				<span
-					class="dots"
-					aria-hidden="true"
-				>
-					{#each getDotColors(appointments) as color (color)}
-						<span
-							class="pg-dot"
-							style:--dot-color={color}
-						></span>
-					{/each}
-				</span>
-				<span
-					class="pills"
-					data-size="sm"
-					aria-hidden="true"
-				>
-					{#each appointments.slice(0, maxPills) as item (item.id)}
-						{@const color = getItemColor(item)}
-						<span
-							class="ds-tag pill pg-truncate"
-							style:--dsc-tag-background={color.background}
-							style:--dsc-tag-color={color.text}
-						>
-							{formatTimeRange(item)}
-							{item.label}
-						</span>
-					{/each}
-					{#if appointments.length > maxPills}
-						<span class="ds-tag pill more">+{appointments.length - maxPills} fler</span>
-					{/if}
-				</span>
-			</button>
-		{:else}
-			<span class="blank"></span>
-		{/if}
+				{#each getDotColors(appointments) as color (color)}
+					<span
+						class="pg-dot"
+						style:--dot-color={color}
+					></span>
+				{/each}
+			</span>
+			<span
+				class="pills"
+				data-size="sm"
+				aria-hidden="true"
+			>
+				{#each appointments.slice(0, maxPills) as item (item.id)}
+					{@const color = getItemColor(item)}
+					<span
+						class="ds-tag pill pg-truncate"
+						style:--dsc-tag-background={color.background}
+						style:--dsc-tag-color={color.text}
+					>
+						{formatTimeRange(item)}
+						{item.label}
+					</span>
+				{/each}
+				{#if appointments.length > maxPills}
+					<span class="ds-tag pill more">+{appointments.length - maxPills} fler</span>
+				{/if}
+			</span>
+		</button>
 	{/each}
 </div>
 
@@ -103,7 +101,7 @@
 	.grid-month {
 		display: grid;
 		grid-template-columns: repeat(7, minmax(0, 1fr));
-		grid-template-rows: auto repeat(6, minmax(2rem, 1fr));
+		grid-template-rows: auto repeat(var(--weeks), minmax(2rem, 1fr));
 		gap: 0.25rem;
 		height: 100%;
 	}
@@ -136,6 +134,10 @@
 		font-size: 0.875rem;
 		line-height: 1;
 		font-variant-numeric: tabular-nums;
+	}
+
+	.outside {
+		--dsc-button-color: var(--ds-color-neutral-text-subtle);
 	}
 
 	.day[aria-current="date"] .day-number {
@@ -172,7 +174,8 @@
 		.grid-month {
 			gap: 1px 0;
 			background: color-mix(in srgb, var(--ds-color-neutral-border-subtle) 40%, transparent);
-			aspect-ratio: 1;
+			/* Width follows the number of weeks, so the days keep the same shape in 4, 5 and 6 week months */
+			aspect-ratio: 6 / var(--weeks);
 			max-width: 100%;
 			margin-inline: auto;
 		}
@@ -180,10 +183,6 @@
 		.weekday {
 			padding: 0 1rem 1rem;
 			text-align: start;
-		}
-
-		.weekday,
-		.blank {
 			background: var(--ds-color-background-default);
 		}
 
@@ -195,6 +194,10 @@
 			align-items: stretch;
 			gap: 0.5rem;
 			overflow: hidden;
+		}
+
+		.outside {
+			--dsc-button-background: var(--ds-color-brand1-background-tinted);
 		}
 
 		.day[aria-pressed="true"] {

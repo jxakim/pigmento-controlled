@@ -67,20 +67,34 @@ describe("getDaysInRange", () => {
 });
 
 describe("getMonthGridDays", () => {
-	it("always has 42 cells", () => {
-		expect(getMonthGridDays(2026, 10)).toHaveLength(42);
+	it.each([
+		["February 2027, starts on a Monday with 28 days", 2027, 1, 4],
+		["June 2026, starts on a Monday", 2026, 5, 5],
+		["November 2026, starts on a Sunday", 2026, 10, 6],
+	])("%s has %i weeks", (_, year, month, weeks) => {
+		expect(getMonthGridDays(year, month)).toHaveLength(weeks * 7);
 	});
 
-	it("puts six blanks before a month that starts on a Sunday", () => {
+	it("fills the first week with days from the month before", () => {
 		// 1 November 2026 is a Sunday
 		const cells = getMonthGridDays(2026, 10);
-		expect(cells.slice(0, 6)).toEqual([undefined, undefined, undefined, undefined, undefined, undefined]);
-		expect(formatIsoDate(cells[6] as Date)).toBe("2026-11-01");
+		expect(formatIsoDate(cells[0])).toBe("2026-10-26");
+		expect(formatIsoDate(cells[6])).toBe("2026-11-01");
 	});
 
-	it("has no blanks before a month that starts on a Monday", () => {
+	it("fills the last weeks with days from the month after", () => {
+		const cells = getMonthGridDays(2026, 10);
+		expect(formatIsoDate(cells[35])).toBe("2026-11-30");
+		expect(formatIsoDate(cells[41])).toBe("2026-12-06");
+	});
+
+	it("starts on the 1st when the month starts on a Monday", () => {
 		// 1 June 2026 is a Monday
-		expect(formatIsoDate(getMonthGridDays(2026, 5)[0] as Date)).toBe("2026-06-01");
+		expect(formatIsoDate(getMonthGridDays(2026, 5)[0])).toBe("2026-06-01");
+	});
+
+	it("rolls over into the next year", () => {
+		expect(formatIsoDate(getMonthGridDays(2026, 11)[34])).toBe("2027-01-03");
 	});
 });
 
