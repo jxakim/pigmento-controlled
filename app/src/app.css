@@ -12,7 +12,7 @@
 }
 
 /* 57.5rem = sidebar og innhold ved siden av hverandre: under dette flyttes menyen ned i en stripe nederst. */
-@media (max-width: 57.5rem) {
+@media (width < 57.5rem) {
 	:root {
 		--pg-bottom-bar-height: 4rem;
 		--pg-bottom-bar-space: calc(var(--pg-bottom-bar-height) + env(safe-area-inset-bottom));
@@ -55,7 +55,7 @@ summary {
 	}
 }
 
-@media (max-width: 57.5rem) {
+@media (width < 57.5rem) {
 	input,
 	select,
 	textarea {

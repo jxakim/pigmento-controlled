@@ -74,14 +74,6 @@
 	.content {
 		flex: 1;
 		min-width: 0;
-	}
-
-	@media (width < 57.5rem) {
-		.layout {
-			display: block;
-		}
-		.content {
-			padding-bottom: var(--pg-bottom-bar-space);
-		}
+		padding-bottom: var(--pg-bottom-bar-space);
 	}
 </style>
