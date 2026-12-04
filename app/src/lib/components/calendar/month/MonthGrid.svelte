@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { layerColors } from "#lib/calendar/colors.ts";
+	import { getItemColor } from "#lib/calendar/colors.ts";
 	import { formatIsoDate, getMonthGridDays, isSameDay, today } from "#lib/calendar/logic/dates.ts";
-	import type { CalendarItem } from "#lib/calendar/logic/items.ts";
+	import { type CalendarItem, formatTimeRange } from "#lib/calendar/logic/items.ts";
 	import { formatTitle } from "#lib/calendar/logic/period.ts";
 
 	type Props = {
@@ -15,22 +15,26 @@
 	const weekdays = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
 	const days = $derived(getMonthGridDays(date.getFullYear(), date.getMonth()));
 	const now = today();
+	const maxPills = 3;
 
-	function getLayers(items: CalendarItem[]): string[] {
-		return [...new Set(items.map((item) => item.layer))];
+	function getDotColors(appointments: CalendarItem[]): string[] {
+		return [...new Set(appointments.map((item) => getItemColor(item).background))];
 	}
 
+	// The aria-label replaces the button's content, so the pill texts have to be in it too
 	function describeDay(day: Date, items: CalendarItem[]): string {
 		const title = formatTitle({ level: "day", date: day });
-		if (items.length === 0) return title;
+		const count = `${items.length} ${items.length === 1 ? "oppføring" : "oppføringer"}`;
+		const names = items.map((item) => item.label).join(", ");
+		const hint = isSameDay(day, date) ? ". Trykk igjen for å åpne dagen" : "";
 
-		return `${title}, ${items.length} ${items.length === 1 ? "oppføring" : "oppføringer"}`;
+		return items.length === 0 ? `${title}${hint}` : `${title}, ${count}: ${names}${hint}`;
 	}
 </script>
 
 <div
 	class="grid-month"
-	data-color="neutral"
+	data-color="brand1"
 >
 	{#each weekdays as weekday}
 		<span
@@ -44,6 +48,7 @@
 	{#each days as day, index (index)}
 		{#if day}
 			{@const items = itemsByDay.get(formatIsoDate(day)) ?? []}
+			{@const appointments = items.filter((item) => item.layer === "appointments")}
 			<button
 				type="button"
 				class="ds-button day"
@@ -60,12 +65,32 @@
 					class="dots"
 					aria-hidden="true"
 				>
-					{#each getLayers(items) as layer (layer)}
+					{#each getDotColors(appointments) as color (color)}
 						<span
 							class="pg-dot"
-							style:--dot-color={layerColors[layer]}
+							style:--dot-color={color}
 						></span>
 					{/each}
+				</span>
+				<span
+					class="pills"
+					data-size="sm"
+					aria-hidden="true"
+				>
+					{#each appointments.slice(0, maxPills) as item (item.id)}
+						{@const color = getItemColor(item)}
+						<span
+							class="ds-tag pill pg-truncate"
+							style:--dsc-tag-background={color.background}
+							style:--dsc-tag-color={color.text}
+						>
+							{formatTimeRange(item)}
+							{item.label}
+						</span>
+					{/each}
+					{#if appointments.length > maxPills}
+						<span class="ds-tag pill more">+{appointments.length - maxPills} fler</span>
+					{/if}
 				</span>
 			</button>
 		{:else}
@@ -92,6 +117,7 @@
 		--dsc-button-size: auto;
 		--dsc-button-padding: 0.375rem 0;
 		--dsc-button-color: var(--ds-color-text-default);
+		--dsc-button-background--hover: var(--ds-color-surface-tinted);
 		--dsc-button-background--active: transparent;
 		flex-direction: column;
 		justify-content: flex-start;
@@ -102,20 +128,25 @@
 
 	.day-number {
 		display: grid;
+		flex: none;
 		place-items: center;
-		width: 1.75rem;
-		height: 1.75rem;
+		width: 1.5rem;
+		height: 1.5rem;
 		border-radius: 50%;
+		font-size: 0.875rem;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.day[aria-current="date"] .day-number {
-		font-weight: bold;
-		background: var(--ds-color-brand1-base-default);
+		background: var(--ds-color-base-default);
 	}
 
-	.day[aria-pressed="true"] .day-number {
-		background: var(--ds-color-base-default);
-		color: var(--ds-color-base-contrast-default);
+	@media (width < 57.5rem) {
+		.day[aria-pressed="true"] .day-number {
+			background: var(--ds-color-neutral-base-contrast-subtle);
+			color: var(--ds-color-base-contrast-default);
+		}
 	}
 
 	/* Always there, also when empty, so every cell has the same height */
@@ -131,10 +162,70 @@
 		.day {
 			--dsc-button-padding: 0.125rem 0;
 		}
+	}
+
+	.pills {
+		display: none;
+	}
+
+	@media (width >= 57.5rem) {
+		.grid-month {
+			gap: 1px 0;
+			background: color-mix(in srgb, var(--ds-color-neutral-border-subtle) 40%, transparent);
+			aspect-ratio: 1;
+			max-width: 100%;
+			margin-inline: auto;
+		}
+
+		.weekday {
+			padding: 0 1rem 1rem;
+			text-align: start;
+		}
+
+		.weekday,
+		.blank {
+			background: var(--ds-color-background-default);
+		}
+
+		.day {
+			--dsc-button-padding: 0.5rem;
+			--dsc-button-border-radius: 0;
+			--dsc-button-background: var(--ds-color-background-default);
+			--dsc-button-background--active: var(--ds-color-background-default);
+			align-items: stretch;
+			gap: 0.5rem;
+			overflow: hidden;
+		}
+
+		.day[aria-pressed="true"] {
+			--dsc-button-border-color: var(--ds-color-base-default);
+		}
 
 		.day-number {
-			width: 1.5rem;
-			height: 1.5rem;
+			align-self: flex-start;
+		}
+
+		.dots {
+			display: none;
+		}
+
+		.pills {
+			display: flex;
+			flex-direction: column;
+			gap: 0.3rem;
+		}
+
+		.pill {
+			--dsc-tag-border-radius: var(--ds-border-radius-md);
+			--dsc-tag-min-height: 0;
+			display: block;
+			width: auto;
+			text-align: start;
+		}
+
+		.more {
+			--dsc-tag-background: transparent;
+			--dsc-tag-color: var(--ds-color-text-subtle);
 		}
 	}
 </style>
