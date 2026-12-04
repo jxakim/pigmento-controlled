@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { layerColors } from "#lib/calendar/colors.ts";
+	import { getItemColor } from "#lib/calendar/colors.ts";
 	import { type CalendarItem, formatTimeRange } from "#lib/calendar/logic/items.ts";
 	import { formatTitle } from "#lib/calendar/logic/period.ts";
 
@@ -13,12 +13,7 @@
 
 	const maxShown = 2;
 
-	// Worked hours win over planned ones, since they are what actually happened
-	const shift = $derived(
-		items.find((item) => item.layer === "workHours" && item.kind === "worked") ??
-			items.find((item) => item.layer === "workHours"),
-	);
-	const entries = $derived(items.filter((item) => item.layer !== "workHours"));
+	const entries = $derived(items.filter((item) => item.layer === "appointments"));
 	const hidden = $derived(entries.length - maxShown);
 </script>
 
@@ -38,26 +33,25 @@
 		</span>
 	</span>
 
-	<span class="pg-truncate pg-subtle">
-		{shift ? `${shift.label} ${formatTimeRange(shift)}` : "Ingen arbeidstid"}
-	</span>
-
-	{#each entries.slice(0, maxShown) as entry (entry.id)}
-		<span class="entry">
+	{#each entries as entry, index (entry.id)}
+		<span
+			class="entry"
+			class:extra={index >= maxShown}
+		>
 			<span
 				class="pg-dot"
-				style:--dot-color={layerColors[entry.layer]}
+				style:--dot-color={getItemColor(entry).background}
 				aria-hidden="true"
 			></span>
 			<span class="time">{formatTimeRange(entry)}</span>
-			<span class="label pg-truncate">{entry.label}</span>
+			<span class="pg-truncate">{entry.label}</span>
 		</span>
 	{:else}
-		<span class="pg-truncate pg-subtle">Ingen oppføringer</span>
+		<span class="pg-truncate pg-subtle">Ingen avtaler</span>
 	{/each}
 
 	{#if hidden > 0}
-		<span class="pg-truncate pg-subtle">og {hidden} fler</span>
+		<span class="hidden-count pg-truncate pg-subtle">og {hidden} fler</span>
 	{/if}
 </button>
 
@@ -92,16 +86,32 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* Lets the name shrink in the flex row, so pg-truncate can cut it off */
-	.label {
-		min-width: 0;
-	}
-
 	@media (height < 45rem) {
 		.day-panel {
 			--dsc-card-padding: 0.75rem 1rem;
 			height: 9rem;
 			gap: 0.125rem;
+		}
+	}
+
+	/* Mobile has room for two entries in the fixed height, desktop shows all of them */
+	@media (width < 57.5rem) {
+		.extra {
+			display: none;
+		}
+	}
+
+	@media (width >= 57.5rem) {
+		.day-panel {
+			align-self: start;
+			height: auto;
+			min-height: 14rem;
+			max-height: 100%;
+			overflow: auto;
+		}
+
+		.hidden-count {
+			display: none;
 		}
 	}
 </style>
