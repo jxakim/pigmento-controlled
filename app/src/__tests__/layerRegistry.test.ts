@@ -14,7 +14,7 @@ function fakeLayer(id: string): CalendarLayer {
 		kind: "test",
 	};
 
-	return { id, getItems: () => [item] };
+	return { id, label: id, getItems: () => [item] };
 }
 
 const december1 = { start: new Date(2026, 11, 1), end: new Date(2026, 11, 2) };

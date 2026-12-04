@@ -38,6 +38,30 @@ export function itemsInRange(items: CalendarItem[], range: Range): CalendarItem[
 	return items.filter((item) => item.end > rangeStart && item.start < rangeEnd);
 }
 
+// After splitByDay, an end on a later date can only mean midnight, so it is shown as 24:00
+export function formatTimeRange(segment: CalendarItem): string {
+	if (segment.allDay) return "Hele dagen";
+
+	const start = segment.start.slice(11, 16);
+	const end = segment.end.slice(0, 10) > segment.start.slice(0, 10) ? "24:00" : segment.end.slice(11, 16);
+
+	return `${start}–${end}`;
+}
+
+export function groupByDay(items: CalendarItem[]): Map<string, CalendarItem[]> {
+	const byDay = new Map<string, CalendarItem[]>();
+
+	for (const segment of items.flatMap(splitByDay)) {
+		const day = segment.start.slice(0, 10);
+		const itemsOnDay = byDay.get(day) ?? [];
+
+		itemsOnDay.push(segment);
+		byDay.set(day, itemsOnDay);
+	}
+
+	return byDay;
+}
+
 export function splitByDay(item: CalendarItem): CalendarItem[] {
 	const segments: CalendarItem[] = [];
 	let start = item.start;

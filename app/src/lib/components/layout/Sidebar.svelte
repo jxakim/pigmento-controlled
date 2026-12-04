@@ -1,5 +1,10 @@
 <script lang="ts">
-	import { getNavigationItems, handleNavigationClick, isCurrentPage } from "#lib/navigation.svelte.ts";
+	import {
+		formatBadgeCount,
+		getNavigationItems,
+		handleNavigationClick,
+		isCurrentPage,
+	} from "#lib/navigation.svelte.ts";
 
 	const navigationItems = $derived(getNavigationItems());
 </script>
@@ -19,7 +24,7 @@
 		class="sidebar-menu"
 		aria-label="sidebar-menu"
 	>
-		<ul class="sidebar-links">
+		<ul class="sidebar-links ds-list--unstyled">
 			{#each navigationItems as item (item.href)}
 				<li>
 					<a
@@ -36,7 +41,12 @@
 						>
 						{item.label}
 						{#if item.badgeCount}
-							<CountBadge count={item.badgeCount} />
+							<span
+								class="ds-badge"
+								data-count={formatBadgeCount(item.badgeCount)}
+							>
+								<span class="ds-sr-only">{item.badgeCount} nye</span>
+							</span>
 						{/if}
 					</a>
 				</li>
@@ -91,9 +101,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
 	}
 
 	.sidebar-link {
@@ -139,7 +146,6 @@
 			flex: 0 0 20rem;
 			gap: 2rem;
 			padding: 1.75rem 1rem;
-			/* Text and hover use neutral's base-contrast / base tokens, which are made for dark surfaces */
 			background: var(--pg-sidebar);
 			color: var(--ds-color-neutral-base-contrast-default);
 		}
@@ -171,9 +177,6 @@
 			display: grid;
 			grid-auto-flow: column;
 			grid-auto-columns: minmax(0, 1fr);
-			margin: 0;
-			padding: 0;
-			list-style: none;
 		}
 
 		.sidebar-link {

@@ -68,7 +68,7 @@ body {
 	font-family: var(--pg-font-body);
 	font-size: 1rem;
 	line-height: normal;
-	background: var(--ds-color-brand1-background-tinted);
+	background: var(--ds-color-brand1-background-default);
 	color: var(--ds-color-text-default);
 }
 
@@ -83,6 +83,24 @@ h1,
 h2,
 h3 {
 	font-family: var(--pg-font-heading);
+}
+
+.pg-dot {
+	flex: none;
+	width: var(--dot-size, 0.5rem);
+	height: var(--dot-size, 0.5rem);
+	border-radius: 50%;
+	background: var(--dot-color);
+}
+
+.pg-truncate {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.pg-subtle {
+	color: var(--ds-color-text-subtle);
 }
 
 ::view-transition-old(root),
