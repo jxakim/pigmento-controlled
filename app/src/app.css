@@ -68,7 +68,7 @@ body {
 	font-family: var(--pg-font-body);
 	font-size: 1rem;
 	line-height: normal;
-	background: var(--ds-color-brand1-background-tinted);
+	background: var(--ds-color-brand1-background-default);
 	color: var(--ds-color-text-default);
 }
 

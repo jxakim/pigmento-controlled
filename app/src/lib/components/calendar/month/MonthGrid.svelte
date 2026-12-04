@@ -77,7 +77,7 @@
 <style>
 	.grid-month {
 		display: grid;
-		grid-template-columns: repeat(7, 1fr);
+		grid-template-columns: repeat(7, minmax(0, 1fr));
 		grid-template-rows: auto repeat(6, minmax(2rem, 1fr));
 		gap: 0.25rem;
 		height: 100%;
@@ -90,7 +90,7 @@
 
 	.day {
 		--dsc-button-size: auto;
-		--dsc-button-padding: 0.375rem;
+		--dsc-button-padding: 0.375rem 0;
 		--dsc-button-color: var(--ds-color-text-default);
 		--dsc-button-background--active: transparent;
 		flex-direction: column;
@@ -129,7 +129,7 @@
 	/* Low screens (e.g. 375 × 667): smaller days, so six rows fit without scrolling */
 	@media (height < 45rem) {
 		.day {
-			--dsc-button-padding: 0.125rem;
+			--dsc-button-padding: 0.125rem 0;
 		}
 
 		.day-number {
