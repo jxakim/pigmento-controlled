@@ -27,14 +27,14 @@ export function getDaysInRange(start: Date, end: Date): Date[] {
 	return days;
 }
 
-export function getMonthGridDays(year: number, monthIndex: number): (Date | undefined)[] {
+// The full weeks the month touches (4–6), from the Monday on or before the 1st. Day numbers outside
+// the month roll over into the months around it, so new Date(2026, 10, 0) is 31 October
+export function getMonthGridDays(year: number, monthIndex: number): Date[] {
+	const daysBefore = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
 	const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-	const leadingBlanks = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
+	const weeks = Math.ceil((daysBefore + daysInMonth) / 7);
 
-	return Array.from({ length: 42 }, (_, cell) => {
-		const dayOfMonth = cell - leadingBlanks + 1;
-		return dayOfMonth >= 1 && dayOfMonth <= daysInMonth ? new Date(year, monthIndex, dayOfMonth) : undefined;
-	});
+	return Array.from({ length: weeks * 7 }, (_, cell) => new Date(year, monthIndex, cell - daysBefore + 1));
 }
 
 export function getIsoWeekNumber(date: Date): number {

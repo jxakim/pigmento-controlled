@@ -5,11 +5,37 @@
 	type Props = {
 		period: Period;
 		backLevel?: Level;
+		/** One row, with the actions on the right. Otherwise the actions get their own line under the title */
+		wide?: boolean;
+		/** Out: how wide the toolbar needs to be to fit on one row, in px. The page uses it to choose its layout */
+		oneRowWidth?: number;
 		onnavigate: (next: Period) => void;
 		onback: () => void;
 	};
 
-	let { period, backLevel, onnavigate, onback }: Props = $props();
+	let { period, backLevel, wide = false, oneRowWidth = $bindable(0), onnavigate, onback }: Props = $props();
+
+	let toolbar: HTMLElement;
+
+	// Lays the toolbar out on one row at its natural width for a moment, reads the width and puts it back
+	// in the same frame, so nothing is painted. Measured the same way in both layouts, so the page's
+	// choice doesn't flip back and forth when the layout changes
+	function measure() {
+		toolbar.classList.add("measuring");
+		oneRowWidth = Math.ceil(toolbar.getBoundingClientRect().width);
+		toolbar.classList.remove("measuring");
+	}
+
+	// Again when the title changes (a week title is longer than a month title), and when the toolbar
+	// is resized, which also covers the fonts loading
+	$effect(() => {
+		formatTitle(period);
+		measure();
+
+		const observer = new ResizeObserver(measure);
+		observer.observe(toolbar);
+		return () => observer.disconnect();
+	});
 
 	const levelNames: Record<Level, string> = { year: "År", month: "Måned", week: "Uke", day: "Dag" };
 	const unit = $derived(levelNames[period.level].toLowerCase());
@@ -22,7 +48,11 @@
 	}
 </script>
 
-<header class="toolbar">
+<header
+	class="toolbar"
+	class:wide
+	bind:this={toolbar}
+>
 	<div class="toolbar-top">
 		{#if backLevel}
 			<button
@@ -100,24 +130,27 @@
 		</div>
 	</div>
 
-	<fieldset
-		class="toolbar-views"
-		data-color="brand1"
-	>
-		<legend class="ds-sr-only">Visning</legend>
+	<div class="toolbar-actions">
+		<fieldset
+			class="toolbar-views pg-panel"
+			data-color="brand1"
+		>
+			<legend class="ds-sr-only">Visning</legend>
 
-		{#each levels as level}
-			<button
-				type="button"
-				class="ds-button"
-				data-variant={level === period.level ? "primary" : "tertiary"}
-				aria-pressed={level === period.level}
-				onclick={() => onnavigate({ level, date: period.date })}
-			>
-				{levelNames[level]}
-			</button>
-		{/each}
-	</fieldset>
+			{#each levels as level}
+				<button
+					type="button"
+					class="ds-button"
+					data-size="sm"
+					data-variant={level === period.level ? "primary" : "tertiary"}
+					aria-pressed={level === period.level}
+					onclick={() => onnavigate({ level, date: period.date })}
+				>
+					{levelNames[level]}
+				</button>
+			{/each}
+		</fieldset>
+	</div>
 </header>
 
 <style>
@@ -151,8 +184,15 @@
 		display: none;
 	}
 
+	.toolbar-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
 	.toolbar-views {
 		display: flex;
+		flex: 1;
 		min-inline-size: 0;
 		margin: 0;
 		padding: 0;
@@ -168,12 +208,6 @@
 	}
 
 	@media (width >= 57.5rem) {
-		.toolbar {
-			flex-direction: row;
-			align-items: center;
-			justify-content: space-between;
-		}
-
 		.toolbar-top {
 			gap: 1.5rem;
 		}
@@ -194,7 +228,35 @@
 			display: none;
 		}
 
-		.toolbar-views button {
+		.toolbar-views {
+			gap: 0.25rem;
+			padding: 0.25rem;
+			/* Set here as well as in .pg-panel, since the fieldset reset above would otherwise win */
+			border: 1px solid var(--pg-panel-border);
+			background: var(--pg-panel-background);
+		}
+	}
+
+	@media (width >= 57.5rem) {
+		.wide,
+		.toolbar:global(.measuring) {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		.toolbar:global(.measuring) {
+			width: max-content;
+		}
+
+		.wide .toolbar-actions {
+			margin-inline-start: auto;
+		}
+
+		.wide .toolbar-views,
+		.wide .toolbar-views button,
+		.toolbar:global(.measuring) .toolbar-views,
+		.toolbar:global(.measuring) .toolbar-views button {
 			flex: none;
 		}
 	}

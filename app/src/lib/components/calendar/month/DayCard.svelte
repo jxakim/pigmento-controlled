@@ -6,21 +6,26 @@
 	type Props = {
 		date: Date;
 		items: CalendarItem[];
+		/** In the page's side column (wide desktop), instead of a low fixed-height card */
+		wide?: boolean;
 		onopen: () => void;
 	};
 
-	const { date, items, onopen }: Props = $props();
+	const { date, items, wide = false, onopen }: Props = $props();
 
+	// How many entries fit without scrolling: in the low fixed-height card (mobile and small desktop),
+	// and in the right column on wide desktop. The rest are summed up as "og N fler"
 	const maxShown = 2;
+	const maxShownWide = 8;
 
 	const entries = $derived(items.filter((item) => item.layer === "appointments"));
-	const hidden = $derived(entries.length - maxShown);
 </script>
 
 <!-- Only <span>s inside: a button may not contain block elements like <div> or <ul> -->
 <button
 	type="button"
 	class="ds-card day-panel"
+	class:wide
 	onclick={onopen}
 >
 	<span class="day-panel-title">
@@ -37,6 +42,7 @@
 		<span
 			class="entry"
 			class:extra={index >= maxShown}
+			class:extra-wide={index >= maxShownWide}
 		>
 			<span
 				class="pg-dot"
@@ -50,8 +56,11 @@
 		<span class="pg-truncate pg-subtle">Ingen avtaler</span>
 	{/each}
 
-	{#if hidden > 0}
-		<span class="hidden-count pg-truncate pg-subtle">og {hidden} fler</span>
+	{#if entries.length > maxShown}
+		<span class="hidden-count pg-truncate pg-subtle">og {entries.length - maxShown} fler</span>
+	{/if}
+	{#if entries.length > maxShownWide}
+		<span class="hidden-count-wide pg-truncate pg-subtle">og {entries.length - maxShownWide} fler</span>
 	{/if}
 </button>
 
@@ -94,24 +103,32 @@
 		}
 	}
 
-	/* Mobile has room for two entries in the fixed height, desktop shows all of them */
-	@media (width < 57.5rem) {
-		.extra {
-			display: none;
-		}
+	/* Never scrolls: what doesn't fit is left out and counted in "og N fler" */
+	.day-panel {
+		overflow: hidden;
+	}
+
+	.day-panel:not(.wide) .extra,
+	.day-panel:not(.wide) .hidden-count-wide {
+		display: none;
 	}
 
 	@media (width >= 57.5rem) {
 		.day-panel {
-			align-self: start;
+			--dsc-card-background: var(--pg-panel-background);
+			--dsc-card-border-color: var(--pg-panel-border);
 			height: auto;
-			min-height: 14rem;
-			max-height: 100%;
-			overflow: auto;
 		}
+	}
 
-		.hidden-count {
-			display: none;
-		}
+	.wide {
+		align-self: start;
+		min-height: 14rem;
+		max-height: 100%;
+	}
+
+	.wide .extra-wide,
+	.wide .hidden-count {
+		display: none;
 	}
 </style>

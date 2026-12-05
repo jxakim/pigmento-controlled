@@ -5,9 +5,11 @@
 
 	type Props = {
 		appointments: CalendarItem[];
+		/** In the page's side column (wide desktop), instead of the low row under the grid */
+		wide?: boolean;
 	};
 
-	const { appointments }: Props = $props();
+	const { appointments, wide = false }: Props = $props();
 
 	const typeIds = Object.keys(appointmentTypes) as AppointmentTypeId[];
 
@@ -17,7 +19,8 @@
 </script>
 
 <section
-	class="legend"
+	class="legend pg-panel"
+	class:wide
 	aria-labelledby="legend-title"
 >
 	<div class="summary">
@@ -85,6 +88,7 @@
 			display: flex;
 			flex-direction: column;
 			gap: 1rem;
+			padding: 1rem;
 		}
 
 		.summary {
@@ -109,8 +113,27 @@
 
 		.count {
 			display: inline;
-			margin-left: auto;
 			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	@media (width >= 57.5rem) {
+		.wide .count {
+			margin-left: auto;
+		}
+
+		.legend:not(.wide) {
+			overflow: hidden;
+		}
+
+		.legend:not(.wide) ul {
+			flex-direction: row;
+			flex-wrap: wrap;
+			gap: 0.5rem 1.25rem;
+		}
+
+		.legend:not(.wide) .count {
+			color: var(--ds-color-text-subtle);
 		}
 	}
 </style>
