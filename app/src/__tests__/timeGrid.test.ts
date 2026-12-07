@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CalendarItem } from "../lib/calendar/logic/items";
-import { getVisibleHours, layoutOverlaps } from "../lib/calendar/logic/timeGrid";
+import { getVisibleHours, isWithinHours, layoutOverlaps } from "../lib/calendar/logic/timeGrid";
 
 function item(start: string, end: string, id = "a"): CalendarItem {
 	return { id, layer: "appointments", start, end, label: id, kind: "test" };
@@ -88,5 +88,19 @@ describe("layoutOverlaps", () => {
 
 	it("returns nothing for no items", () => {
 		expect(layoutOverlaps([])).toEqual([]);
+	});
+});
+
+describe("isWithinHours", () => {
+	const hours = { start: 7, end: 19 };
+
+	it.each([
+		["before the start", 6 * 60 + 59, false],
+		["at the start", 7 * 60, true],
+		["inside", 12 * 60 + 30, true],
+		["at the end", 19 * 60, true],
+		["after the end", 19 * 60 + 1, false],
+	])("a time %s → %s", (_, minutes, within) => {
+		expect(isWithinHours(minutes, hours)).toBe(within);
 	});
 });

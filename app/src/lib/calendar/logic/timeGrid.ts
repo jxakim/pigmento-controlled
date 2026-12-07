@@ -17,6 +17,10 @@ export const defaultHours: Hours = {
 	end: 19,
 };
 
+export function isWithinHours(minutes: number, hours: Hours): boolean {
+	return minutes >= hours.start * 60 && minutes <= hours.end * 60;
+}
+
 export function startMinutes(segment: CalendarItem): number {
 	const [hour, minute] = segment.start.slice(11, 16).split(":").map(Number);
 	return hour * 60 + minute;
