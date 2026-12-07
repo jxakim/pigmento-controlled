@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { type CalendarItem, formatTimeRange, formatTimeStart, groupByDay, itemsInRange, splitByDay } from "../lib/calendar/logic/items";
+import {
+	type CalendarItem,
+	formatTimeRange,
+	formatTimeStart,
+	groupByDay,
+	itemsInRange,
+	splitByDay,
+} from "../lib/calendar/logic/items";
 
 function item(start: string, end: string, id = "a"): CalendarItem {
 	return { id, layer: "appointments", start, end, label: id, kind: "test" };
@@ -89,15 +96,29 @@ describe("formatTimeRange", () => {
 });
 
 describe("formatTimeStart", () => {
-	it("show start on the same day", () => {
+	it("shows the start of an item within one day", () => {
 		expect(formatTimeStart(item("2026-11-05T10:00", "2026-11-05T14:30"))).toBe("10:00");
-	})
+	});
+
+	it("shows a real start at midnight as 00:00", () => {
+		expect(formatTimeStart(item("2026-11-06T00:00", "2026-11-06T02:00"))).toBe("00:00");
+	});
+
+	it("shows the end, not 00:00, for the part continuing from the day before", () => {
+		const segments = splitByDay(item("2026-11-05T22:00", "2026-11-06T02:00"));
+		expect(segments.map(formatTimeStart)).toEqual(["22:00", "til 02:00"]);
+	});
+
+	it("shows a full middle day of a multi-day item as the whole day", () => {
+		const segments = splitByDay(item("2026-11-05T12:00", "2026-11-07T12:00"));
+		expect(segments.map(formatTimeStart)).toEqual(["12:00", "Hele dagen", "til 12:00"]);
+	});
 
 	it("shows an all-day item as the whole day", () => {
 		const allDay = { ...item("2026-11-05T00:00", "2026-11-06T00:00"), allDay: true };
 		expect(formatTimeStart(allDay)).toBe("Hele dagen");
 	});
-})
+});
 
 // Turns the map into { "2026-11-05": ["a", "b"] }, so expectations are short and readable
 function ids(byDay: Map<string, CalendarItem[]>): Record<string, string[]> {

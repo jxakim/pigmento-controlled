@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getItemColor } from "#lib/calendar/colors.ts";
 	import { formatIsoDate, getMonthGridDays, isSameDay, today } from "#lib/calendar/logic/dates.ts";
-	import { type CalendarItem, formatTimeRange, formatTimeStart } from "#lib/calendar/logic/items.ts";
+	import { type CalendarItem, formatTimeStart } from "#lib/calendar/logic/items.ts";
 	import { formatTitle } from "#lib/calendar/logic/period.ts";
 
 	type Props = {
