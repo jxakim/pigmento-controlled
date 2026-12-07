@@ -103,7 +103,7 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--gap);
 		min-height: 0;
 	}
 
@@ -117,6 +117,7 @@
 	}
 
 	.calendar {
+		--gap: 1.5rem;
 		display: flex;
 		flex-direction: column;
 		gap: var(--gap);
