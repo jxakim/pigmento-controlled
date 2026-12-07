@@ -48,6 +48,14 @@ export function formatTimeRange(segment: CalendarItem): string {
 	return `${start}–${end}`;
 }
 
+export function formatTimeStart(segment: CalendarItem): string {
+	if (segment.allDay) return "Hele dagen";
+
+	const start = segment.start.slice(11, 16);
+	
+	return `${start}`;
+}
+
 export function groupByDay(items: CalendarItem[]): Map<string, CalendarItem[]> {
 	const byDay = new Map<string, CalendarItem[]>();
 

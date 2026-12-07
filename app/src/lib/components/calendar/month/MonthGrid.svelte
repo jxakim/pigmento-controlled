@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getItemColor } from "#lib/calendar/colors.ts";
 	import { formatIsoDate, getMonthGridDays, isSameDay, today } from "#lib/calendar/logic/dates.ts";
-	import { type CalendarItem, formatTimeRange } from "#lib/calendar/logic/items.ts";
+	import { type CalendarItem, formatTimeRange, formatTimeStart } from "#lib/calendar/logic/items.ts";
 	import { formatTitle } from "#lib/calendar/logic/period.ts";
 
 	type Props = {
@@ -85,7 +85,7 @@
 						style:--dsc-tag-background={color.background}
 						style:--dsc-tag-color={color.text}
 					>
-						{formatTimeRange(item)}
+						{formatTimeStart(item)}
 						{item.label}
 					</span>
 				{/each}
@@ -216,7 +216,7 @@
 		}
 
 		.pill {
-			--dsc-tag-border-radius: var(--ds-border-radius-md);
+			--dsc-tag-border-radius: var(--ds-border-radius-lg);
 			--dsc-tag-min-height: 0;
 			display: block;
 			width: auto;
