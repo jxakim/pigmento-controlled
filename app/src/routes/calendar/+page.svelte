@@ -4,10 +4,13 @@
 	import { formatIsoDate, isSameDay, today } from "#lib/calendar/logic/dates.ts";
 	import { groupByDay } from "#lib/calendar/logic/items.ts";
 	import { getParent, getRange, move, type Period } from "#lib/calendar/logic/period.ts";
+	import { getVisibleHours } from "#lib/calendar/logic/timeGrid.ts";
 	import { getVisibleLayers } from "#lib/calendar/state/layerRegistry.svelte.ts";
 	import { swipe } from "#lib/calendar/swipe.ts";
 	import CalendarLegend from "#lib/components/calendar/CalendarLegend.svelte";
 	import CalendarToolbar from "#lib/components/calendar/CalendarToolbar.svelte";
+	import DayView from "#lib/components/calendar/day/DayView.svelte";
+	import WorkHoursCard from "#lib/components/calendar/day/WorkHoursCard.svelte";
 	import DayCard from "#lib/components/calendar/month/DayCard.svelte";
 	import MonthGrid from "#lib/components/calendar/month/MonthGrid.svelte";
 	import { goto } from "$app/navigation";
@@ -22,6 +25,9 @@
 	const items = $derived(layers.flatMap((layer) => layer.getItems(getRange(period))));
 	const itemsByDay = $derived(groupByDay(items));
 	const appointments = $derived(items.filter((item) => item.layer === "appointments"));
+	const hours = $derived(getVisibleHours(items, getRange(period)));
+	const dayItems = $derived(itemsByDay.get(formatIsoDate(period.date)) ?? []);
+	const showLegend = $derived(period.level === "month" || period.level === "day");
 
 	// Wide layout: the legend and day card in a column to the right of the grid, with the toolbar on one row
 	// above the grid. Chosen when that row fits next to the column, instead of at a fixed screen width, so
@@ -51,6 +57,8 @@
 <div
 	class="calendar"
 	class:wide
+	class:month={period.level === "month"}
+	class:side-panel={showLegend}
 	style:--side-panel-width="{sidePanelRem}rem"
 	style:--column-gap="{columnGapRem}rem"
 >
@@ -67,9 +75,15 @@
 		class="body"
 		bind:clientWidth={bodyWidth}
 	>
-		{#if period.level === "month"}
+		{#if showLegend}
 			<CalendarLegend
 				{appointments}
+				{wide}
+			/>
+		{/if}
+		{#if period.level === "day"}
+			<WorkHoursCard
+				items={dayItems}
 				{wide}
 			/>
 		{/if}
@@ -83,6 +97,11 @@
 					{itemsByDay}
 					onselect={(date) => show({ level: isSameDay(date, period.date) ? "day" : "month", date })}
 				/>
+			{:else if period.level === "day"}
+				<DayView
+					items={dayItems}
+					{hours}
+				/>
 			{:else}
 				{period.level}-visning kommer her
 			{/if}
@@ -90,7 +109,7 @@
 		{#if period.level === "month"}
 			<DayCard
 				date={period.date}
-				items={itemsByDay.get(formatIsoDate(period.date)) ?? []}
+				items={dayItems}
 				{wide}
 				onopen={() => show({ level: "day", date: period.date })}
 			/>
@@ -150,29 +169,31 @@
 			background: var(--pg-page-tinted);
 		}
 
-		.body {
+		.month .body {
 			display: grid;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			grid-template-rows: minmax(0, 1fr) 9rem;
 			column-gap: var(--column-gap);
 		}
 
-		.view {
+		.month .view {
 			grid-column: 1 / -1;
 			grid-row: 1;
 		}
 	}
 
-	.wide > :global(.toolbar) {
+	.wide.side-panel > :global(.toolbar) {
 		margin-inline-end: calc(var(--side-panel-width) + var(--column-gap));
 	}
 
-	.wide .body {
+	.wide.side-panel .body {
+		display: grid;
 		grid-template-columns: 1fr var(--side-panel-width);
 		grid-template-rows: auto 1fr;
+		column-gap: var(--column-gap);
 	}
 
-	.wide .view {
+	.wide.side-panel .view {
 		grid-column: 1;
 		grid-row: 1 / 3;
 	}
