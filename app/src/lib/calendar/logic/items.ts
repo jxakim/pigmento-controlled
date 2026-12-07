@@ -52,7 +52,7 @@ export function formatTimeStart(segment: CalendarItem): string {
 	if (segment.allDay) return "Hele dagen";
 
 	const start = segment.start.slice(11, 16);
-	
+
 	return `${start}`;
 }
 
