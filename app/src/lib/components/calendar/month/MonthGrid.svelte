@@ -114,7 +114,7 @@
 	.day {
 		--dsc-button-size: auto;
 		--dsc-button-padding: 0.375rem 0;
-		--dsc-button-color: var(--ds-color-text-default);
+		--dsc-button-color: var(--ds-color-neutral-text-default);
 		--dsc-button-background--hover: var(--ds-color-surface-tinted);
 		--dsc-button-background--active: transparent;
 		flex-direction: column;
@@ -197,7 +197,7 @@
 		}
 
 		.outside {
-			--dsc-button-background: var(--ds-color-brand1-background-tinted);
+			--dsc-button-background: var(--ds-color-neutral-background-tinted);
 		}
 
 		.day[aria-pressed="true"] {
