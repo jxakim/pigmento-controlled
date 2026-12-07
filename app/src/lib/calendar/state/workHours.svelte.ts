@@ -19,6 +19,24 @@ const workHours = $state<WorkShift[]>([
 		end: "2026-12-04T23:00",
 		kind: "planned",
 	},
+	{
+		id: "shift-4",
+		start: "2026-12-07T06:00",
+		end: "2026-12-08T00:00",
+		kind: "planned",
+	},
+	{
+		id: "shift-5",
+		start: "2026-12-06T06:00",
+		end: "2026-12-07T00:00",
+		kind: "planned",
+	},
+	{
+		id: "shift-6",
+		start: "2026-12-06T08:00",
+		end: "2026-12-06T19:00",
+		kind: "worked",
+	},
 ]);
 
 export function getWorkHours(): WorkShift[] {

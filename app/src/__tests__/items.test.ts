@@ -3,6 +3,7 @@ import {
 	type CalendarItem,
 	formatTimeRange,
 	formatTimeStart,
+	formatWorkHours,
 	groupByDay,
 	itemsInRange,
 	splitByDay,
@@ -164,5 +165,29 @@ describe("groupByDay", () => {
 
 	it("skips invalid items", () => {
 		expect(groupByDay([item("bad", "zzz")]).size).toBe(0);
+	});
+});
+
+describe("formatWorkHours", () => {
+	function shift(start: string, end: string, label: string): CalendarItem {
+		return { ...item(start, end), layer: "workHours", label };
+	}
+
+	it("says so when there are no work hours", () => {
+		expect(formatWorkHours([item("2026-11-05T10:00", "2026-11-05T11:00")])).toBe("Ingen arbeidstid planlagt");
+	});
+
+	it("lists every shift with its label, and leaves out appointments", () => {
+		const segments = [
+			shift("2026-11-05T10:00", "2026-11-05T18:00", "Planlagt"),
+			item("2026-11-05T11:00", "2026-11-05T12:00"),
+			shift("2026-11-05T10:30", "2026-11-05T19:00", "Jobbet"),
+		];
+
+		expect(formatWorkHours(segments)).toBe("Planlagt 10:00–18:00 · Jobbet 10:30–19:00");
+	});
+
+	it("shows a shift until midnight as 24:00", () => {
+		expect(formatWorkHours([shift("2026-11-05T12:00", "2026-11-06T00:00", "Jobbet")])).toBe("Jobbet 12:00–24:00");
 	});
 });

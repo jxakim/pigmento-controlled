@@ -12,7 +12,7 @@ export type Hours = {
 	end: number;
 }; // whole hours, e.g. 7 and 19
 
-const defaultHours: Hours = {
+export const defaultHours: Hours = {
 	start: 7,
 	end: 19,
 };
