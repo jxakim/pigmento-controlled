@@ -62,10 +62,7 @@
 		onnavigate={show}
 		onback={showParent}
 	/>
-	<hr
-		class="ds-divider top-divider"
-		aria-hidden="true"
-	>
+
 	<div
 		class="body"
 		bind:clientWidth={bodyWidth}
@@ -106,7 +103,7 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: inherit;
+		gap: 1rem;
 		min-height: 0;
 	}
 
@@ -122,7 +119,7 @@
 	.calendar {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--gap);
 		/* Exactly one screen high. On mobile, minus the bottom bar (the variable is 0 on desktop) */
 		height: calc(100dvh - var(--pg-bottom-bar-space));
 		padding: 1rem;
@@ -131,7 +128,18 @@
 	/* Low screens: less space between the parts, so the month grid fits without scrolling */
 	@media (height < 45rem) {
 		.calendar {
-			gap: 0.75rem;
+			--gap: 0.75rem;
+		}
+	}
+
+	@media (width < 57.5rem) {
+		.calendar {
+			gap: 1rem;
+		}
+
+		.calendar > :global(.toolbar) {
+			padding-block-end: 1rem;
+			border-block-end: 1px solid var(--ds-color-neutral-border-subtle);
 		}
 	}
 
@@ -139,10 +147,6 @@
 		.calendar {
 			padding: 2rem 2rem 1rem;
 			background: var(--pg-page-tinted);
-		}
-
-		.top-divider {
-			display: none;
 		}
 
 		.body {
