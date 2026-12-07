@@ -33,7 +33,7 @@
 </script>
 
 <div
-	class="grid-month"
+	class="grid-month pg-panel"
 	data-color="brand1"
 	style:--weeks={days.length / 7}
 >
@@ -173,24 +173,21 @@
 	@media (width >= 57.5rem) {
 		.grid-month {
 			gap: 1px 0;
-			background: color-mix(in srgb, var(--ds-color-neutral-border-subtle) 40%, transparent);
-			/* Width follows the number of weeks, so the days keep the same shape in 4, 5 and 6 week months */
-			aspect-ratio: 6 / var(--weeks);
-			max-width: 100%;
-			margin-inline: auto;
+			background: var(--pg-panel-border);
+			overflow: clip;
 		}
 
 		.weekday {
-			padding: 0 1rem 1rem;
+			padding: 0.75rem 1rem;
 			text-align: start;
-			background: var(--ds-color-background-default);
+			background: var(--pg-panel-background);
 		}
 
 		.day {
 			--dsc-button-padding: 0.5rem;
 			--dsc-button-border-radius: 0;
-			--dsc-button-background: var(--ds-color-background-default);
-			--dsc-button-background--active: var(--ds-color-background-default);
+			--dsc-button-background: var(--pg-panel-background);
+			--dsc-button-background--active: var(--pg-panel-background);
 			align-items: stretch;
 			gap: 0.5rem;
 			overflow: hidden;

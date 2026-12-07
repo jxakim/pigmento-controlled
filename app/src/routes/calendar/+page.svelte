@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { MediaQuery } from "svelte/reactivity";
 	import { formatAddress, parseAddress } from "#lib/calendar/logic/address.ts";
 	import { formatIsoDate, isSameDay, today } from "#lib/calendar/logic/dates.ts";
 	import { groupByDay } from "#lib/calendar/logic/items.ts";
@@ -22,6 +23,22 @@
 	const itemsByDay = $derived(groupByDay(items));
 	const appointments = $derived(items.filter((item) => item.layer === "appointments"));
 
+	// Wide layout: the legend and day card in a column to the right of the grid, with the toolbar on one row
+	// above the grid. Chosen when that row fits next to the column, instead of at a fixed screen width, so
+	// the toolbar's actions and the column always move down together (titles differ a lot in length)
+	const sidePanelRem = 20;
+	const columnGapRem = 1.5;
+
+	const desktop = new MediaQuery("width >= 57.5rem");
+	let bodyWidth = $state(0);
+	let toolbarOneRowWidth = $state(0);
+
+	const wide = $derived.by(() => {
+		if (!desktop.current || toolbarOneRowWidth === 0) return false;
+		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+		return bodyWidth - (sidePanelRem + columnGapRem) * rem >= toolbarOneRowWidth;
+	});
+
 	function show(next: Period) {
 		goto(formatAddress(next), { replace: true, reset: false });
 	}
@@ -31,10 +48,17 @@
 	}
 </script>
 
-<div class="calendar">
+<div
+	class="calendar"
+	class:wide
+	style:--side-panel-width="{sidePanelRem}rem"
+	style:--column-gap="{columnGapRem}rem"
+>
 	<CalendarToolbar
 		{period}
 		backLevel={parent?.level}
+		{wide}
+		bind:oneRowWidth={toolbarOneRowWidth}
 		onnavigate={show}
 		onback={showParent}
 	/>
@@ -42,9 +66,15 @@
 		class="ds-divider top-divider"
 		aria-hidden="true"
 	>
-	<div class="body">
+	<div
+		class="body"
+		bind:clientWidth={bodyWidth}
+	>
 		{#if period.level === "month"}
-			<CalendarLegend {appointments} />
+			<CalendarLegend
+				{appointments}
+				{wide}
+			/>
 		{/if}
 		<section
 			class="view"
@@ -64,6 +94,7 @@
 			<DayCard
 				date={period.date}
 				items={itemsByDay.get(formatIsoDate(period.date)) ?? []}
+				{wide}
 				onopen={() => show({ level: "day", date: period.date })}
 			/>
 		{/if}
@@ -82,9 +113,9 @@
 	.view {
 		flex: 1;
 		min-height: 0;
-		overflow: auto;
+		overflow: hidden;
 
-		/* Let the browser scroll vertically, but leave horizontal movement to the swipe */
+		/* Horizontal movement goes to the swipe, not the browser */
 		touch-action: pan-y;
 	}
 
@@ -107,22 +138,37 @@
 	@media (width >= 57.5rem) {
 		.calendar {
 			padding: 2rem 2rem 1rem;
+			background: var(--pg-page-tinted);
 		}
 
 		.top-divider {
 			display: none;
 		}
 
-		/* The grid takes the left column; the legend and day card fill the right one in their HTML order */
 		.body {
 			display: grid;
-			grid-template-columns: 1fr 16rem;
-			grid-template-rows: auto 1fr;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-rows: minmax(0, 1fr) 9rem;
+			column-gap: var(--column-gap);
 		}
 
 		.view {
-			grid-column: 1;
-			grid-row: 1 / 3;
+			grid-column: 1 / -1;
+			grid-row: 1;
 		}
+	}
+
+	.wide > :global(.toolbar) {
+		margin-inline-end: calc(var(--side-panel-width) + var(--column-gap));
+	}
+
+	.wide .body {
+		grid-template-columns: 1fr var(--side-panel-width);
+		grid-template-rows: auto 1fr;
+	}
+
+	.wide .view {
+		grid-column: 1;
+		grid-row: 1 / 3;
 	}
 </style>

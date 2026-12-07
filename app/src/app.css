@@ -9,6 +9,19 @@
 
 	--pg-bottom-bar-height: 0rem;
 	--pg-bottom-bar-space: 0rem;
+
+	/* The boxes around the parts of a page on desktop (see .pg-panel): white on a faint pink page */
+	--pg-page-tinted: color-mix(
+		in srgb,
+		var(--ds-color-brand1-background-tinted) 30%,
+		var(--ds-color-brand1-background-default)
+	);
+	--pg-panel-background: var(--ds-color-brand1-surface-default);
+	--pg-panel-border: color-mix(
+		in srgb,
+		var(--ds-color-brand1-border-subtle) 35%,
+		var(--ds-color-brand1-surface-default)
+	);
 }
 
 /* 57.5rem = sidebar og innhold ved siden av hverandre: under dette flyttes menyen ned i en stripe nederst. */
@@ -101,6 +114,15 @@ h3 {
 
 .pg-subtle {
 	color: var(--ds-color-neutral-text-subtle);
+}
+
+/* A faint box around one part of a page. Desktop only: on mobile the parts stand on the page itself */
+@media (width >= 57.5rem) {
+	.pg-panel {
+		border: 1px solid var(--pg-panel-border);
+		border-radius: var(--ds-border-radius-lg);
+		background: var(--pg-panel-background);
+	}
 }
 
 ::view-transition-old(root),
