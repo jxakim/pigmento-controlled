@@ -165,7 +165,7 @@ Import this file after @digdir/designsystemet-css, for example:
 		--ds-color-neutral-border-subtle: #bbbcbd;
 		--ds-color-neutral-border-default: #77797b;
 		--ds-color-neutral-border-strong: #5b5d60;
-		--ds-color-neutral-text-subtle: #5b5d60;
+		--ds-color-neutral-text-subtle: #696b6ece;
 		--ds-color-neutral-text-default: #292c30;
 		--ds-color-neutral-base-default: #24272b;
 		--ds-color-neutral-base-hover: #36383c;
