@@ -43,6 +43,20 @@ const appointments = $state<Appointment[]>([
 		end: "2026-12-04T23:00",
 		client: "Jonas Lie",
 	},
+	{
+		id: "appointment-7",
+		type: "tattoo",
+		start: "2026-12-07T06:00",
+		end: "2026-12-07T23:00",
+		client: "Jesper Haug",
+	},
+	{
+		id: "appointment-8",
+		type: "tattoo",
+		start: "2026-12-06T08:00",
+		end: "2026-12-06T08:30",
+		client: "Jesper Haug",
+	},
 ]);
 
 export function getAppointments(): Appointment[] {

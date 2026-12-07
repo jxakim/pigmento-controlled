@@ -3,10 +3,10 @@ import {
 	type CalendarItem,
 	formatTimeRange,
 	formatTimeStart,
+	formatWorkHours,
 	groupByDay,
 	itemsInRange,
 	splitByDay,
-	formatWorkHours
 } from "../lib/calendar/logic/items";
 
 function item(start: string, end: string, id = "a"): CalendarItem {
