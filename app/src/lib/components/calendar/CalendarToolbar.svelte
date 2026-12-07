@@ -231,7 +231,6 @@
 		.toolbar-views {
 			gap: 0.25rem;
 			padding: 0.25rem;
-			/* Set here as well as in .pg-panel, since the fieldset reset above would otherwise win */
 			border: 1px solid var(--pg-panel-border);
 			background: var(--pg-panel-background);
 		}

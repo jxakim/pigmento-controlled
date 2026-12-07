@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type CalendarItem, formatTimeRange, groupByDay, itemsInRange, splitByDay } from "../lib/calendar/logic/items";
+import { type CalendarItem, formatTimeRange, formatTimeStart, groupByDay, itemsInRange, splitByDay } from "../lib/calendar/logic/items";
 
 function item(start: string, end: string, id = "a"): CalendarItem {
 	return { id, layer: "appointments", start, end, label: id, kind: "test" };
@@ -87,6 +87,17 @@ describe("formatTimeRange", () => {
 		expect(formatTimeRange(allDay)).toBe("Hele dagen");
 	});
 });
+
+describe("formatTimeStart", () => {
+	it("show start on the same day", () => {
+		expect(formatTimeStart(item("2026-11-05T10:00", "2026-11-05T14:30"))).toBe("10:00");
+	})
+
+	it("shows an all-day item as the whole day", () => {
+		const allDay = { ...item("2026-11-05T00:00", "2026-11-06T00:00"), allDay: true };
+		expect(formatTimeStart(allDay)).toBe("Hele dagen");
+	});
+})
 
 // Turns the map into { "2026-11-05": ["a", "b"] }, so expectations are short and readable
 function ids(byDay: Map<string, CalendarItem[]>): Record<string, string[]> {

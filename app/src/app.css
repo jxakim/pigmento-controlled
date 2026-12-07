@@ -16,11 +16,11 @@
 		var(--ds-color-brand1-background-tinted) 30%,
 		var(--ds-color-brand1-background-default)
 	);
-	--pg-panel-background: var(--ds-color-brand1-surface-default);
+	--pg-panel-background: var(--ds-color-neutral-surface-default);
 	--pg-panel-border: color-mix(
 		in srgb,
-		var(--ds-color-brand1-border-subtle) 35%,
-		var(--ds-color-brand1-surface-default)
+		var(--ds-color-neutral-border-subtle) 35%,
+		var(--ds-color-neutral-surface-default)
 	);
 }
 
