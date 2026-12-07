@@ -1,15 +1,29 @@
 <script lang="ts">
+	import { isSameDay } from "#lib/calendar/logic/dates.ts";
 	import type { CalendarItem } from "#lib/calendar/logic/items.ts";
 	import { defaultHours, type Hours } from "#lib/calendar/logic/timeGrid.ts";
 	import TimeAxis from "#lib/components/calendar/day/TimeAxis.svelte";
 	import TimeColumn from "#lib/components/calendar/day/TimeColumn.svelte";
 
 	type Props = {
+		date: Date;
 		items: CalendarItem[];
 		hours: Hours;
 	};
 
-	const { items, hours }: Props = $props();
+	const { date, items, hours }: Props = $props();
+
+	let now = $state(new Date());
+
+	$effect(() => {
+		const timer = setInterval(() => {
+			now = new Date();
+		}, 60_000);
+
+		return () => clearInterval(timer);
+	});
+
+	const nowMinutes = $derived(isSameDay(date, now) ? now.getHours() * 60 + now.getMinutes() : undefined);
 </script>
 
 <div
@@ -21,6 +35,7 @@
 	<TimeColumn
 		{items}
 		{hours}
+		{nowMinutes}
 	/>
 </div>
 
@@ -32,6 +47,7 @@
 		grid-template-rows: calc(100% * var(--hours) / var(--default-hours));
 		height: 100%;
 		overflow-y: auto;
+		touch-action: pan-y;
 		padding-block: 0.75rem;
 		padding-inline-end: 0.5rem;
 	}

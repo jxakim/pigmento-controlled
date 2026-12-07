@@ -99,6 +99,7 @@
 				/>
 			{:else if period.level === "day"}
 				<DayView
+					date={period.date}
 					items={dayItems}
 					{hours}
 				/>
