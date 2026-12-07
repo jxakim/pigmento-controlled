@@ -9,6 +9,7 @@ export type CalendarItem = {
 	label: string;
 	kind: string; // e.g. the appointment type, or "planned" / "worked"
 	allDay?: boolean;
+	continued?: boolean; // set by splitByDay on every segment after the first
 };
 
 const timePattern = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/;
@@ -39,21 +40,23 @@ export function itemsInRange(items: CalendarItem[], range: Range): CalendarItem[
 }
 
 // After splitByDay, an end on a later date can only mean midnight, so it is shown as 24:00
+function formatEnd(segment: CalendarItem): string {
+	return segment.end.slice(0, 10) > segment.start.slice(0, 10) ? "24:00" : segment.end.slice(11, 16);
+}
+
 export function formatTimeRange(segment: CalendarItem): string {
 	if (segment.allDay) return "Hele dagen";
 
-	const start = segment.start.slice(11, 16);
-	const end = segment.end.slice(0, 10) > segment.start.slice(0, 10) ? "24:00" : segment.end.slice(11, 16);
-
-	return `${start}–${end}`;
+	return `${segment.start.slice(11, 16)}–${formatEnd(segment)}`;
 }
 
+// A segment continuing from the day before shows its end, so it doesn't read as a new item starting at 00:00
 export function formatTimeStart(segment: CalendarItem): string {
 	if (segment.allDay) return "Hele dagen";
+	if (!segment.continued) return segment.start.slice(11, 16);
 
-	const start = segment.start.slice(11, 16);
-
-	return `${start}`;
+	const end = formatEnd(segment);
+	return end === "24:00" ? "Hele dagen" : `til ${end}`;
 }
 
 export function groupByDay(items: CalendarItem[]): Map<string, CalendarItem[]> {
@@ -83,7 +86,7 @@ export function splitByDay(item: CalendarItem): CalendarItem[] {
 
 		if (end <= start) return [];
 
-		segments.push({ ...item, start, end });
+		segments.push(start === item.start ? { ...item, start, end } : { ...item, start, end, continued: true });
 		start = end;
 	}
 
