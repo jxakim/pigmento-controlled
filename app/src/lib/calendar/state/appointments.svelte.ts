@@ -47,7 +47,7 @@ const appointments = $state<Appointment[]>([
 		id: "appointment-7",
 		type: "tattoo",
 		start: "2026-12-07T06:00",
-		end: "2026-12-07T23:00",
+		end: "2026-12-07T12:00",
 		client: "Jesper Haug",
 	},
 	{
