@@ -1,14 +1,23 @@
 <script lang="ts">
 	import { getItemColor, layerColors } from "#lib/calendar/colors.ts";
 	import { type CalendarItem, formatTimeRange } from "#lib/calendar/logic/items.ts";
-	import { endMinutes, type Hours, layoutOverlaps, startMinutes, toPercent } from "#lib/calendar/logic/timeGrid.ts";
+	import {
+		endMinutes,
+		type Hours,
+		isWithinHours,
+		layoutOverlaps,
+		startMinutes,
+		toPercent,
+	} from "#lib/calendar/logic/timeGrid.ts";
 
 	type Props = {
 		items: CalendarItem[];
 		hours: Hours;
+		/** Minutes since midnight, only when this column is today */
+		nowMinutes?: number;
 	};
 
-	const { items, hours }: Props = $props();
+	const { items, hours, nowMinutes }: Props = $props();
 
 	const bands = $derived(items.filter((item) => item.layer === "workHours"));
 	const placed = $derived(layoutOverlaps(items.filter((item) => item.layer !== "workHours")));
@@ -51,9 +60,37 @@
 			{formatTimeRange(item)}
 		</div>
 	{/each}
+
+	{#if nowMinutes !== undefined && isWithinHours(nowMinutes, hours)}
+		<div
+			class="now"
+			style:top="{toPercent(nowMinutes, hours)}%"
+			aria-hidden="true"
+		></div>
+	{/if}
 </div>
 
 <style>
+	.now {
+		position: absolute;
+		inset-inline: 0;
+		height: 2px;
+		background: var(--ds-color-danger-base-default);
+		translate: 0 -50%;
+	}
+
+	.now::before {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 0;
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: inherit;
+		translate: -50% -50%;
+	}
+
 	.time-column {
 		position: relative;
 		height: 100%;
