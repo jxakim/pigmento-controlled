@@ -66,7 +66,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.25rem 1rem;
-		color: var(--ds-color-text-subtle);
+		color: var(--ds-color-text-default);
 	}
 
 	li {
