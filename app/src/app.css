@@ -82,7 +82,7 @@ body {
 	font-size: 1rem;
 	line-height: normal;
 	background: var(--ds-color-brand1-background-default);
-	color: var(--ds-color-text-default);
+	color: var(--ds-color-neutral-text-default);
 }
 
 h1,
@@ -113,7 +113,7 @@ h3 {
 }
 
 .pg-subtle {
-	color: var(--ds-color-text-subtle);
+	color: var(--ds-color-neutral-text-subtle);
 }
 
 /* A faint box around one part of a page. Desktop only: on mobile the parts stand on the page itself */
