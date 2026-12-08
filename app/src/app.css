@@ -57,13 +57,13 @@ summary {
 }
 
 @media (hover: none) {
-	a,
-	button {
+	a:not(.ds-button),
+	button:not(.ds-button) {
 		transition: opacity 0.1s;
 	}
 
-	a:active,
-	button:not(:disabled):active {
+	a:not(.ds-button):active,
+	button:not(.ds-button, :disabled):active {
 		opacity: 0.6;
 	}
 }
