@@ -3,7 +3,7 @@
 	import { formatAddress, parseAddress } from "#lib/calendar/logic/address.ts";
 	import { formatIsoDate, isSameDay, today } from "#lib/calendar/logic/dates.ts";
 	import { groupByDay } from "#lib/calendar/logic/items.ts";
-	import { getParent, getRange, move, type Period } from "#lib/calendar/logic/period.ts";
+	import { getRange, move, type Period } from "#lib/calendar/logic/period.ts";
 	import { getVisibleHours } from "#lib/calendar/logic/timeGrid.ts";
 	import { getVisibleLayers } from "#lib/calendar/state/layerRegistry.svelte.ts";
 	import { swipe } from "#lib/calendar/swipe.ts";
@@ -18,9 +18,6 @@
 
 	const period: Period = $derived(parseAddress(page.url.searchParams) ?? { level: "month", date: today() });
 
-	// Back always goes one level up, to the period the current date is in (day → week → month → year)
-	const parent = $derived(getParent(period));
-
 	const layers = $derived(getVisibleLayers());
 	const items = $derived(layers.flatMap((layer) => layer.getItems(getRange(period))));
 	const itemsByDay = $derived(groupByDay(items));
@@ -28,6 +25,8 @@
 	const hours = $derived(getVisibleHours(items, getRange(period)));
 	const dayItems = $derived(itemsByDay.get(formatIsoDate(period.date)) ?? []);
 	const showLegend = $derived(period.level === "month" || period.level === "day");
+
+	let previous = $state<Period>();
 
 	// Wide layout: the legend and day card in a column to the right of the grid, with the toolbar on one row
 	// above the grid. Chosen when that row fits next to the column, instead of at a fixed screen width, so
@@ -49,8 +48,19 @@
 		goto(formatAddress(next), { replace: true, reset: false });
 	}
 
-	function showParent() {
-		if (parent) show(parent);
+	function navigate(next: Period) {
+		if (formatAddress(next) === formatAddress(period)) return;
+
+		previous = period;
+		show(next);
+	}
+
+	function goBack() {
+		if (!previous) return;
+
+		const previousPeriod = previous;
+		previous = undefined;
+		show(previousPeriod);
 	}
 </script>
 
@@ -64,11 +74,11 @@
 >
 	<CalendarToolbar
 		{period}
-		backLevel={parent?.level}
+		backLevel={previous?.level}
 		{wide}
 		bind:oneRowWidth={toolbarOneRowWidth}
-		onnavigate={show}
-		onback={showParent}
+		onnavigate={navigate}
+		onback={goBack}
 	/>
 
 	<div
@@ -89,13 +99,13 @@
 		{/if}
 		<section
 			class="view"
-			{@attach swipe((direction) => show(move(period, direction === "next" ? 1 : -1)))}
+			{@attach swipe((direction) => navigate(move(period, direction === "next" ? 1 : -1)))}
 		>
 			{#if period.level === "month"}
 				<MonthGrid
 					date={period.date}
 					{itemsByDay}
-					onselect={(date) => show({ level: isSameDay(date, period.date) ? "day" : "month", date })}
+					onselect={(date) => navigate({ level: isSameDay(date, period.date) ? "day" : "month", date })}
 				/>
 			{:else if period.level === "day"}
 				<DayView
@@ -112,7 +122,7 @@
 				date={period.date}
 				items={dayItems}
 				{wide}
-				onopen={() => show({ level: "day", date: period.date })}
+				onopen={() => navigate({ level: "day", date: period.date })}
 			/>
 		{/if}
 	</div>
