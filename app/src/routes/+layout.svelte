@@ -6,7 +6,6 @@
 
 	import favicon from "#lib/assets/favicon.png";
 	import Sidebar from "#lib/components/layout/Sidebar.svelte";
-	import { onNavigate } from "$app/navigation";
 	import type { LayoutProps } from "./$types";
 
 	let { children }: LayoutProps = $props();
