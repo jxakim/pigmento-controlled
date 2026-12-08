@@ -187,7 +187,7 @@
 			--dsc-button-padding: 0.5rem;
 			--dsc-button-border-radius: 0;
 			--dsc-button-background: var(--pg-panel-background);
-			--dsc-button-background--active: var(--pg-panel-background);
+			--dsc-button-background--active: var(--dsc-button-background--hover);
 			align-items: stretch;
 			gap: 0.5rem;
 			overflow: hidden;
