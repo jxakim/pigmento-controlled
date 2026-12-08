@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { MediaQuery } from "svelte/reactivity";
 	import { formatAddress, parseAddress } from "#lib/calendar/logic/address.ts";
-	import { formatIsoDate, isSameDay, today } from "#lib/calendar/logic/dates.ts";
+	import { formatIsoDate, getDaysInRange, isSameDay, today } from "#lib/calendar/logic/dates.ts";
 	import { groupByDay } from "#lib/calendar/logic/items.ts";
 	import { getRange, move, type Period } from "#lib/calendar/logic/period.ts";
 	import { getVisibleHours } from "#lib/calendar/logic/timeGrid.ts";
@@ -18,11 +18,12 @@
 
 	const period: Period = $derived(parseAddress(page.url.searchParams) ?? { level: "month", date: today() });
 
+	const range = $derived(getRange(period));
 	const layers = $derived(getVisibleLayers());
-	const items = $derived(layers.flatMap((layer) => layer.getItems(getRange(period))));
+	const items = $derived(layers.flatMap((layer) => layer.getItems(range)));
 	const itemsByDay = $derived(groupByDay(items));
 	const appointments = $derived(items.filter((item) => item.layer === "appointments"));
-	const hours = $derived(getVisibleHours(items, getRange(period)));
+	const hours = $derived(getVisibleHours(items, range));
 	const dayItems = $derived(itemsByDay.get(formatIsoDate(period.date)) ?? []);
 	const showLegend = $derived(period.level === "month" || period.level === "day");
 
@@ -73,7 +74,6 @@
 <div
 	class="calendar"
 	class:wide
-	class:month={period.level === "month"}
 	class:side-panel={showLegend}
 	style:--side-panel-width="{sidePanelRem}rem"
 	style:--column-gap="{columnGapRem}rem"
@@ -97,12 +97,14 @@
 				{wide}
 			/>
 		{/if}
+
 		{#if period.level === "day"}
 			<WorkHoursCard
 				items={dayItems}
 				{wide}
 			/>
 		{/if}
+
 		<section
 			class="view"
 			{@attach swipe((direction) => navigate(move(period, direction === "next" ? 1 : -1)))}
@@ -119,10 +121,17 @@
 					{itemsByDay}
 					{hours}
 				/>
+			{:else if period.level === "week" && desktop.current}
+				<TimeGrid
+					days={getDaysInRange(range.start, range.end)}
+					{itemsByDay}
+					{hours}
+				/>
 			{:else}
 				{period.level}-visning kommer her
 			{/if}
 		</section>
+
 		{#if period.level === "month"}
 			<DayCard
 				date={period.date}
@@ -186,16 +195,16 @@
 			background: var(--pg-page-tinted);
 		}
 
-		.month .body {
+		.side-panel .body {
 			display: grid;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			grid-template-rows: minmax(0, 1fr) 9rem;
+			grid-template-rows: 9rem minmax(0, 1fr);
 			column-gap: var(--column-gap);
 		}
 
-		.month .view {
+		.side-panel .view {
 			grid-column: 1 / -1;
-			grid-row: 1;
+			grid-row: 2;
 		}
 	}
 

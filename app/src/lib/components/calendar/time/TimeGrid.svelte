@@ -58,6 +58,17 @@
 		overflow-y: auto;
 		touch-action: pan-y;
 		padding-block: 0.75rem;
-		padding-inline-end: 0.5rem;
+		padding-inline-end: 1.5rem;
+	}
+
+	.time-grid > :global(.time-column + .time-column) {
+		border-inline-start: 1px solid var(--pg-panel-border);
+	}
+
+	@media (width >= 57.5rem) {
+		.time-grid {
+			grid-template-rows: minmax(0, 1fr);
+			overflow-y: visible;
+		}
 	}
 </style>
