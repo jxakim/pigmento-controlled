@@ -48,9 +48,3 @@ export function isCurrentPage(href: string): boolean {
 export function formatBadgeCount(count: number): string {
 	return count > 99 ? "99+" : String(count);
 }
-
-export function handleNavigationClick(item: NavigationItem) {
-	if (item.href === "/calendar" && isCurrentPage(item.href)) {
-		console.log("heisann");
-	}
-}

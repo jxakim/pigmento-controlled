@@ -13,7 +13,7 @@
 	import WorkHoursCard from "#lib/components/calendar/day/WorkHoursCard.svelte";
 	import DayCard from "#lib/components/calendar/month/DayCard.svelte";
 	import MonthGrid from "#lib/components/calendar/month/MonthGrid.svelte";
-	import { goto } from "$app/navigation";
+	import { afterNavigate, goto } from "$app/navigation";
 	import { page } from "$app/state";
 
 	const period: Period = $derived(parseAddress(page.url.searchParams) ?? { level: "month", date: today() });
@@ -27,6 +27,12 @@
 	const showLegend = $derived(period.level === "month" || period.level === "day");
 
 	let previous = $state<Period>();
+
+	afterNavigate((navigation) => {
+		if (navigation.type !== "goto") {
+			previous = undefined;
+		}
+	});
 
 	// Wide layout: the legend and day card in a column to the right of the grid, with the toolbar on one row
 	// above the grid. Chosen when that row fits next to the column, instead of at a fixed screen width, so
