@@ -135,7 +135,6 @@
 		}
 
 		.sidebar {
-			view-transition-name: sidebar;
 			display: flex;
 			flex-direction: column;
 			flex: 0 0 20rem;
@@ -159,7 +158,6 @@
 			bottom: 0;
 			left: 0;
 			z-index: 30;
-			view-transition-name: bottom-navigation;
 			display: block;
 			padding-bottom: env(safe-area-inset-bottom);
 			background: var(--pg-sidebar);

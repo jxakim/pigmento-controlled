@@ -137,8 +137,3 @@ h3 {
 		background: var(--pg-panel-background);
 	}
 }
-
-::view-transition-old(root),
-::view-transition-new(root) {
-	animation-duration: 0.15s;
-}
