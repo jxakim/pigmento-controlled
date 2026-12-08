@@ -1,10 +1,5 @@
 <script lang="ts">
-	import {
-		formatBadgeCount,
-		getNavigationItems,
-		handleNavigationClick,
-		isCurrentPage,
-	} from "#lib/navigation.svelte.ts";
+	import { formatBadgeCount, getNavigationItems, isCurrentPage } from "#lib/navigation.svelte.ts";
 
 	const navigationItems = $derived(getNavigationItems());
 </script>
@@ -30,7 +25,6 @@
 					<a
 						class="sidebar-link"
 						href={item.href}
-						onclick={() => handleNavigationClick(item)}
 						data-color="accent"
 						aria-current={isCurrentPage(item.href) ? "page" : undefined}
 					>
