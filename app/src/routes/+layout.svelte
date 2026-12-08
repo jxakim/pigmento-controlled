@@ -6,7 +6,6 @@
 
 	import favicon from "#lib/assets/favicon.png";
 	import Sidebar from "#lib/components/layout/Sidebar.svelte";
-	import { onNavigate } from "$app/navigation";
 	import type { LayoutProps } from "./$types";
 
 	let { children }: LayoutProps = $props();
@@ -29,23 +28,6 @@
 			document.removeEventListener("gesturestart", preventZoom);
 			document.removeEventListener("touchmove", preventPinch);
 		};
-	});
-
-	onNavigate((navigation) => {
-		const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-		// Same page, new search params (e.g. the calendar's ‹ › and view buttons): change instantly
-		const samePage = navigation.from?.url.pathname === navigation.to?.url.pathname;
-
-		if (!document.startViewTransition || prefersReducedMotion || samePage) {
-			return;
-		}
-
-		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
-				resolve();
-				await navigation.complete;
-			});
-		});
 	});
 </script>
 
