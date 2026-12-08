@@ -9,10 +9,10 @@
 	import { swipe } from "#lib/calendar/swipe.ts";
 	import CalendarLegend from "#lib/components/calendar/CalendarLegend.svelte";
 	import CalendarToolbar from "#lib/components/calendar/CalendarToolbar.svelte";
-	import DayView from "#lib/components/calendar/day/DayView.svelte";
 	import WorkHoursCard from "#lib/components/calendar/day/WorkHoursCard.svelte";
 	import DayCard from "#lib/components/calendar/month/DayCard.svelte";
 	import MonthGrid from "#lib/components/calendar/month/MonthGrid.svelte";
+	import TimeGrid from "#lib/components/calendar/time/TimeGrid.svelte";
 	import { afterNavigate, goto } from "$app/navigation";
 	import { page } from "$app/state";
 
@@ -114,9 +114,9 @@
 					onselect={(date) => navigate({ level: isSameDay(date, period.date) ? "day" : "month", date })}
 				/>
 			{:else if period.level === "day"}
-				<DayView
-					date={period.date}
-					items={dayItems}
+				<TimeGrid
+					days={[period.date]}
+					{itemsByDay}
 					{hours}
 				/>
 			{:else}
