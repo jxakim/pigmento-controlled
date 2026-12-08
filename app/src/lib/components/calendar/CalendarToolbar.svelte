@@ -234,9 +234,6 @@
 			border: 1px solid var(--pg-panel-border);
 			background: var(--pg-panel-background);
 		}
-	}
-
-	@media (width >= 57.5rem) {
 		.wide,
 		.toolbar:global(.measuring) {
 			flex-direction: row;
