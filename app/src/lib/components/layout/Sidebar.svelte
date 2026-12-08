@@ -22,7 +22,7 @@
 
 	<nav
 		class="sidebar-menu"
-		aria-label="sidebar-menu"
+		aria-label="Hovedmeny"
 	>
 		<ul class="sidebar-links ds-list--unstyled">
 			{#each navigationItems as item (item.href)}
@@ -126,9 +126,15 @@
 		border-color: var(--ds-color-neutral-base-active);
 	}
 
+	@media (hover: hover) and (pointer: fine) and (width >= 57.5rem) {
+		.sidebar-link:hover {
+			background: var(--ds-color-neutral-base-hover);
+			color: var(--ds-color-neutral-base-contrast-default);
+		}
+	}
+
 	/* Only desktop features */
 	@media (width >= 57.5rem) {
-		.sidebar-link:hover,
 		.sidebar-link[aria-current="page"] {
 			background: var(--ds-color-neutral-base-hover);
 			color: var(--ds-color-neutral-base-contrast-default);
@@ -146,7 +152,7 @@
 		}
 	}
 
-	/* On mobile, the sidebar is moved to the bottom (BottomSidebar.svelte) */
+	/* On mobile, the sidebar is moved to the bottom */
 	@media (width < 57.5rem) {
 		.logo-container,
 		.user {
