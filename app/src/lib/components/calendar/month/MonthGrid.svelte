@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getItemColor } from "#lib/calendar/colors.ts";
-	import { formatIsoDate, getMonthGridDays, isSameDay, today } from "#lib/calendar/logic/dates.ts";
+	import { formatIsoDate, getMonthGridDays, isSameDay, today, weekdayNames } from "#lib/calendar/logic/dates.ts";
 	import { type CalendarItem, formatTimeStart } from "#lib/calendar/logic/items.ts";
 	import { formatTitle } from "#lib/calendar/logic/period.ts";
 
@@ -12,7 +12,6 @@
 
 	const { date, itemsByDay, onselect }: Props = $props();
 
-	const weekdays = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
 	const days = $derived(getMonthGridDays(date.getFullYear(), date.getMonth()));
 	const now = today();
 	const maxPills = 3;
@@ -37,7 +36,7 @@
 	data-color="brand1"
 	style:--weeks={days.length / 7}
 >
-	{#each weekdays as weekday}
+	{#each weekdayNames as weekday}
 		<span
 			class="weekday pg-subtle"
 			aria-hidden="true"

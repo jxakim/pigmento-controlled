@@ -1,3 +1,5 @@
+export const weekdayNames = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
+
 export function parseIsoDate(isoDate: string): Date {
 	const [year, month, day] = isoDate.split("-").map(Number);
 
