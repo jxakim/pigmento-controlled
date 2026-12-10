@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { formatIsoDate, parseIsoDate } from "../lib/calendar/logic/dates";
 import {
 	formatCompact,
+	formatMonthWeeks,
 	formatTitle,
 	getKey,
 	getParent,
@@ -106,6 +107,17 @@ describe("formatTitle", () => {
 		[period("day", "2026-12-01"), "Tirsdag 1. desember 2026"],
 	])("%o → %s", (p, title) => {
 		expect(formatTitle(p)).toBe(title);
+	});
+});
+
+describe("formatMonthWeeks", () => {
+	it.each([
+		["a month starting on a Sunday", "2026-11-17", "Uke 44–49"],
+		["a month ending in week 53", "2026-12-17", "Uke 49–53"],
+		["a month starting in last year's week 53", "2027-01-17", "Uke 53–4"],
+		["a month ending in next year's week 1", "2025-12-17", "Uke 49–1"],
+	])("%s", (_, date, weeks) => {
+		expect(formatMonthWeeks(parseIsoDate(date))).toBe(weeks);
 	});
 });
 

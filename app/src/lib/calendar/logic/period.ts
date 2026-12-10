@@ -167,6 +167,17 @@ export function formatTitle(period: Period): string {
 	}
 }
 
+// The weeks in the month's grid. Every day of a week has the same number, so the first and last day of
+// the month are enough. Around the new year the numbers restart: January 2027 is "Uke 53–4"
+export function formatMonthWeeks(date: Date): string {
+	const year = date.getFullYear();
+	const month = date.getMonth();
+	const first = getIsoWeekNumber(new Date(year, month, 1));
+	const last = getIsoWeekNumber(new Date(year, month + 1, 0));
+
+	return `Uke ${first}–${last}`;
+}
+
 export function formatCompact(period: Period): string {
 	const { level, date } = period;
 	const year = date.getFullYear();
