@@ -240,6 +240,7 @@
 			display: block;
 			width: auto;
 			text-align: start;
+			box-shadow: var(--ds-shadow-xs);
 		}
 
 		.more {

@@ -75,6 +75,7 @@
 		gap: 0.375rem;
 		/* Fixed height, so the grid above never jumps when another day is selected */
 		height: 11rem;
+		box-shadow: var(--ds-shadow-xs);
 	}
 
 	.day-panel-title {
