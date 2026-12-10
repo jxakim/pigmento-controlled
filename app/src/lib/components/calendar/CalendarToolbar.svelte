@@ -1,6 +1,15 @@
 <script lang="ts">
+	import type { Snippet } from "svelte";
 	import { isSameDay, today } from "#lib/calendar/logic/dates.ts";
-	import { formatCompact, formatTitle, type Level, levels, move, type Period } from "#lib/calendar/logic/period.ts";
+	import {
+		formatCompact,
+		formatMonthWeeks,
+		formatTitle,
+		type Level,
+		levels,
+		move,
+		type Period,
+	} from "#lib/calendar/logic/period.ts";
 
 	type Props = {
 		period: Period;
@@ -9,11 +18,13 @@
 		wide?: boolean;
 		/** Out: how wide the toolbar needs to be to fit on one row, in px. The page uses it to choose its layout */
 		oneRowWidth?: number;
+		/** Shown under the title, such as the legend */
+		belowTitle?: Snippet;
 		onnavigate: (next: Period) => void;
 		onback: () => void;
 	};
 
-	let { period, backLevel, wide = false, oneRowWidth = $bindable(0), onnavigate, onback }: Props = $props();
+	let { period, backLevel, wide = false, oneRowWidth = $bindable(0), belowTitle, onnavigate, onback }: Props = $props();
 
 	let toolbar: HTMLElement;
 
@@ -73,15 +84,31 @@
 			</button>
 		{/if}
 
-		<h1
-			class="toolbar-title ds-heading pg-truncate"
-			data-size="sm"
-			aria-live="polite"
-		>
-			<span class="toolbar-title-long">{formatTitle(period)}</span>
-			<span class="toolbar-title-compact">{formatCompact(period)}</span>
-		</h1>
+		<div class="toolbar-title-wrapper">
+			<p
+				class="ds-paragraph pg-subtle"
+				data-size="sm"
+			>
+				{formatMonthWeeks(period.date)}
+			</p>
 
+			<h1
+				class="toolbar-title ds-heading pg-truncate"
+				data-size="lg"
+				aria-live="polite"
+			>
+				<span class="toolbar-title-long">{formatTitle(period)}</span>
+				<span class="toolbar-title-compact">{formatCompact(period)}</span>
+			</h1>
+			{#if belowTitle}
+				<div class="toolbar-below-title">
+					{@render belowTitle()}
+				</div>
+			{/if}
+		</div>
+	</div>
+
+	<div class="toolbar-actions">
 		<div
 			class="toolbar-steps"
 			data-size="sm"
@@ -128,9 +155,7 @@
 				</span>
 			</button>
 		</div>
-	</div>
 
-	<div class="toolbar-actions">
 		<fieldset
 			class="toolbar-views"
 			data-color="brand1"
@@ -154,10 +179,16 @@
 </header>
 
 <style>
+	/* Mobile: the arrows stay next to the title, and the switcher gets a row of its own. The actions
+	   box is left out of the layout here, so its two parts can go in different places */
 	.toolbar {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			"top steps"
+			"views views";
+		align-items: end;
+		gap: 0.75rem 0.4rem;
 	}
 
 	.toolbar .material-symbols-outlined {
@@ -166,17 +197,20 @@
 
 	.toolbar-top {
 		display: flex;
-		align-items: center;
+		grid-area: top;
+		align-items: flex-end;
 		gap: 0.4rem;
 	}
 
 	.toolbar-steps {
 		display: flex;
+		grid-area: steps;
 		align-items: center;
 	}
-
-	.toolbar-title {
+	.toolbar-title-wrapper {
+		display: flex;
 		flex: 1;
+		flex-direction: column;
 		min-width: 0;
 	}
 
@@ -184,14 +218,17 @@
 		display: none;
 	}
 
+	.toolbar-below-title {
+		margin-block-start: 0.5rem;
+	}
+
 	.toolbar-actions {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
+		display: contents;
 	}
 
 	.toolbar-views {
 		display: flex;
+		grid-area: views;
 		flex: 1;
 		min-inline-size: 0;
 		margin: 0;
@@ -208,15 +245,25 @@
 	}
 
 	@media (width >= 57.5rem) {
-		.toolbar-top {
-			gap: 1.5rem;
+		.toolbar {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.75rem;
+		}
+
+		/* The arrows next to the switcher, both at the bottom of the title block */
+		.toolbar-actions {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
 		}
 
 		.back {
 			display: none;
 		}
 
-		.toolbar-title {
+		.toolbar-title-wrapper {
 			flex: none;
 		}
 
@@ -257,7 +304,7 @@
 		.wide,
 		.toolbar:global(.measuring) {
 			flex-direction: row;
-			align-items: center;
+			align-items: flex-end;
 			justify-content: space-between;
 		}
 

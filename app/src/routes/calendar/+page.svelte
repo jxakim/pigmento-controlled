@@ -21,7 +21,6 @@
 	const layers = $derived(getVisibleLayers());
 	const items = $derived(layers.flatMap((layer) => layer.getItems(getRange(period))));
 	const itemsByDay = $derived(groupByDay(items));
-	const appointments = $derived(items.filter((item) => item.layer === "appointments"));
 	const hours = $derived(getVisibleHours(items, getRange(period)));
 	const dayItems = $derived(itemsByDay.get(formatIsoDate(period.date)) ?? []);
 	const showLegend = $derived(period.level === "month" || period.level === "day");
@@ -34,7 +33,7 @@
 		}
 	});
 
-	// Wide layout: the legend and day card in a column to the right of the grid, with the toolbar on one row
+	// Wide layout: the day card or work hours in a column to the right of the grid, with the toolbar on one row
 	// above the grid. Chosen when that row fits next to the column, instead of at a fixed screen width, so
 	// the toolbar's actions and the column always move down together (titles differ a lot in length)
 	const sidePanelRem = 20;
@@ -78,11 +77,17 @@
 	style:--side-panel-width="{sidePanelRem}rem"
 	style:--column-gap="{columnGapRem}rem"
 >
+	<!-- Under the title on desktop. On mobile there's no room next to the arrows, so it goes above the view -->
+	{#snippet legend()}
+		<CalendarLegend />
+	{/snippet}
+
 	<CalendarToolbar
 		{period}
 		backLevel={previous?.level}
 		{wide}
 		bind:oneRowWidth={toolbarOneRowWidth}
+		belowTitle={showLegend && desktop.current ? legend : undefined}
 		onnavigate={navigate}
 		onback={goBack}
 	/>
@@ -91,11 +96,8 @@
 		class="body"
 		bind:clientWidth={bodyWidth}
 	>
-		{#if showLegend}
-			<CalendarLegend
-				{appointments}
-				{wide}
-			/>
+		{#if showLegend && !desktop.current}
+			<CalendarLegend />
 		{/if}
 		{#if period.level === "day"}
 			<WorkHoursCard
@@ -188,14 +190,7 @@
 
 		.month .body {
 			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
 			grid-template-rows: minmax(0, 1fr) 9rem;
-			column-gap: var(--column-gap);
-		}
-
-		.month .view {
-			grid-column: 1 / -1;
-			grid-row: 1;
 		}
 	}
 
