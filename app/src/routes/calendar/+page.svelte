@@ -25,7 +25,7 @@
 	const appointments = $derived(items.filter((item) => item.layer === "appointments"));
 	const hours = $derived(getVisibleHours(items, range));
 	const dayItems = $derived(itemsByDay.get(formatIsoDate(period.date)) ?? []);
-	const showLegend = $derived(period.level === "month" || period.level === "day");
+	const showLegend = $derived(period.level === "month" || period.level === "day" || period.level === "week");
 
 	let previous = $state<Period>();
 
@@ -126,6 +126,8 @@
 					days={getDaysInRange(range.start, range.end)}
 					{itemsByDay}
 					{hours}
+					selected={period.date}
+					onselect={(date) => navigate({ level: isSameDay(date, period.date) ? "day" : "week", date })}
 				/>
 			{:else}
 				{period.level}-visning kommer her

@@ -15,9 +15,12 @@
 		hours: Hours;
 		/** Minutes since midnight, only when this column is today */
 		nowMinutes?: number;
+		/** The day picked in the week */
+		selected?: boolean;
+		onselect?: () => void;
 	};
 
-	const { items, hours, nowMinutes }: Props = $props();
+	const { items, hours, nowMinutes, selected, onselect }: Props = $props();
 
 	const bands = $derived(items.filter((item) => item.layer === "workHours"));
 	const placed = $derived(layoutOverlaps(items.filter((item) => item.layer !== "workHours")));
@@ -31,10 +34,15 @@
 	}
 </script>
 
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
 	class="time-column"
+	class:selected={selected}
+	class:selectable={onselect}
 	style:--hours={hours.end - hours.start}
 	style:--band-color={layerColors.workHours.background}
+	onclick={onselect}
+	data-color="brand1"
 >
 	{#each bands as band (band.id)}
 		<div
@@ -118,5 +126,19 @@
 		border-radius: var(--ds-border-radius-md);
 		background-clip: padding-box;
 		font-size: 0.75rem;
+	}
+
+	.selectable {
+		cursor: pointer;
+	}
+
+	.selected {
+		background-color: var(--ds-color-background-tinted);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.selectable:hover {
+			background-color: var(--ds-color-background-tinted);
+		}
 	}
 </style>
