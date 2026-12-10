@@ -34,7 +34,7 @@
 
 <div
 	class="grid-month pg-panel"
-	data-color="brand1"
+	data-color="neutral"
 	style:--weeks={days.length / 7}
 >
 	<!-- The corner above the week numbers -->
@@ -156,8 +156,8 @@
 		display: grid;
 		flex: none;
 		place-items: center;
-		width: 1.5rem;
-		height: 1.5rem;
+		width: 1.9rem;
+		height: 1.9rem;
 		border-radius: 50%;
 		font-size: 0.875rem;
 		line-height: 1;
@@ -169,13 +169,13 @@
 	}
 
 	.day[aria-current="date"] .day-number {
-		background: var(--ds-color-base-default);
+		background: var(--ds-color-neutral-base-default);
+		color: var(--ds-color-neutral-base-contrast-default)
 	}
 
 	@media (width < 57.5rem) {
 		.day[aria-pressed="true"] .day-number {
-			background: var(--ds-color-neutral-base-contrast-subtle);
-			color: var(--ds-color-base-contrast-default);
+			border: 2px solid var(--ds-color-neutral-border-default);
 		}
 	}
 
@@ -248,6 +248,10 @@
 			align-items: stretch;
 			gap: 0.5rem;
 			overflow: hidden;
+		}
+
+		.outside {
+			--dsc-button-background: var(--ds-color-neutral-background-tinted);
 		}
 
 		.day[aria-pressed="true"] {
