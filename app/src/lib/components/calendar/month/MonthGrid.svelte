@@ -189,31 +189,30 @@
 	}
 
 	@media (width >= 57.5rem) {
+		/* The lines are the grid's own colour showing through the 1px gaps. The cells take the page's
+		   colour, so the grid looks like lines drawn straight on the page */
 		.grid-month {
-			gap: 1px 0;
+			gap: 1px;
 			background: var(--pg-panel-border);
 			overflow: clip;
+			box-shadow: none;
 		}
 
 		.weekday {
 			padding: 0.75rem 1rem;
 			text-align: start;
-			background: var(--pg-panel-background);
+			background: var(--pg-page-tinted);
 		}
 
 		.day {
 			--dsc-button-padding: 0.5rem;
 			--dsc-button-border-radius: 0;
-			--dsc-button-background: var(--pg-panel-background);
+			--dsc-button-background: var(--pg-page-tinted);
 			--dsc-button-background--active: var(--dsc-button-background--hover);
 			position: relative;
 			align-items: stretch;
 			gap: 0.5rem;
 			overflow: hidden;
-		}
-
-		.outside {
-			--dsc-button-background: var(--ds-color-neutral-background-tinted);
 		}
 
 		.day[aria-pressed="true"] {

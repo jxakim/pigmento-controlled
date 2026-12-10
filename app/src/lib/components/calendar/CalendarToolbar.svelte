@@ -14,8 +14,6 @@
 	type Props = {
 		period: Period;
 		backLevel?: Level;
-		/** One row, with the actions on the right. Otherwise the actions get their own line under the title */
-		wide?: boolean;
 		/** Out: how wide the toolbar needs to be to fit on one row, in px. The page uses it to choose its layout */
 		oneRowWidth?: number;
 		/** Shown under the title, such as the legend */
@@ -24,7 +22,7 @@
 		onback: () => void;
 	};
 
-	let { period, backLevel, wide = false, oneRowWidth = $bindable(0), belowTitle, onnavigate, onback }: Props = $props();
+	let { period, backLevel, oneRowWidth = $bindable(0), belowTitle, onnavigate, onback }: Props = $props();
 
 	let toolbar: HTMLElement;
 
@@ -61,7 +59,6 @@
 
 <header
 	class="toolbar"
-	class:wide
 	data-level={period.level}
 	bind:this={toolbar}
 >
@@ -255,11 +252,14 @@
 	}
 
 	@media (width >= 57.5rem) {
+		/* The actions stay on the title's row while they fit, and only wrap to a line of their own when they
+		   don't. space-between puts them on the right in one row, and at the start once wrapped */
 		.toolbar {
 			display: flex;
-			flex-direction: column;
-			align-items: flex-start;
-			gap: 0.75rem;
+			flex-wrap: wrap;
+			align-items: flex-end;
+			justify-content: space-between;
+			gap: 0.75rem 1.5rem;
 		}
 
 		/* The arrows next to the switcher, both at the bottom of the title block */
@@ -311,19 +311,9 @@
 			box-shadow: var(--ds-shadow-xs);
 		}
 
-		.wide,
 		.toolbar:global(.measuring) {
-			flex-direction: row;
-			align-items: flex-end;
-			justify-content: space-between;
-		}
-
-		.toolbar:global(.measuring) {
+			flex-wrap: nowrap;
 			width: max-content;
-		}
-
-		.wide .toolbar-actions {
-			margin-inline-start: auto;
 		}
 	}
 </style>

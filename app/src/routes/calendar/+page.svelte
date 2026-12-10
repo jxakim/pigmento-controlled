@@ -85,7 +85,6 @@
 	<CalendarToolbar
 		{period}
 		backLevel={previous?.level}
-		{wide}
 		bind:oneRowWidth={toolbarOneRowWidth}
 		belowTitle={showLegend && desktop.current ? legend : undefined}
 		onnavigate={navigate}
