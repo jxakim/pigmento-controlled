@@ -156,7 +156,7 @@
 
 		<fieldset
 			class="toolbar-views"
-			data-color="brand1"
+			data-color="neutral"
 		>
 			<legend class="ds-sr-only">Visning</legend>
 
@@ -232,6 +232,9 @@
 		margin: 0;
 		padding: 0;
 		border: 0;
+		border-radius: var(--ds-border-radius-lg);
+		background: var(--ds-color-neutral-background-tinted);
+
 	}
 
 	.toolbar-views button {
@@ -287,10 +290,7 @@
 
 		.toolbar-views {
 			flex: none;
-			gap: 0.25rem;
-			padding: 0.25rem;
-			border-radius: var(--ds-border-radius-lg);
-			background: var(--ds-color-neutral-background-tinted);
+			gap: 0.1rem;
 		}
 
 		.toolbar-views button {
@@ -306,7 +306,6 @@
 			--dsc-button-color: var(--ds-color-neutral-text-default);
 		}
 
-		/* The focus ring is a box-shadow too */
 		.toolbar-views button[aria-pressed="true"]:not(:focus-visible) {
 			box-shadow: var(--ds-shadow-xs);
 		}
