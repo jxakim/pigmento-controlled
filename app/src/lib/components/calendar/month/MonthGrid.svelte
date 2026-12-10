@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getItemColor } from "#lib/calendar/colors.ts";
-	import { formatIsoDate, getMonthGridDays, isSameDay, today } from "#lib/calendar/logic/dates.ts";
+	import { formatIsoDate, getIsoWeekNumber, getMonthGridDays, isSameDay, today } from "#lib/calendar/logic/dates.ts";
 	import { type CalendarItem, formatTimeStart } from "#lib/calendar/logic/items.ts";
 	import { formatTitle } from "#lib/calendar/logic/period.ts";
 
@@ -37,6 +37,11 @@
 	data-color="brand1"
 	style:--weeks={days.length / 7}
 >
+	<!-- The corner above the week numbers -->
+	<span
+		class="corner"
+		aria-hidden="true"
+	></span>
 	{#each weekdays as weekday}
 		<span
 			class="weekday pg-subtle"
@@ -49,6 +54,14 @@
 	{#each days as day, index (index)}
 		{@const items = itemsByDay.get(formatIsoDate(day)) ?? []}
 		{@const appointments = items.filter((item) => item.layer === "appointments")}
+		{#if index % 7 === 0}
+			<span
+				class="week pg-subtle"
+				aria-hidden="true"
+			>
+				{getIsoWeekNumber(day)}
+			</span>
+		{/if}
 		<button
 			type="button"
 			class="ds-button day"
@@ -106,7 +119,7 @@
 <style>
 	.grid-month {
 		display: grid;
-		grid-template-columns: repeat(7, minmax(0, 1fr));
+		grid-template-columns: auto repeat(7, minmax(0, 1fr));
 		grid-template-rows: auto repeat(var(--weeks), minmax(2rem, 1fr));
 		gap: 0.25rem;
 		height: 100%;
@@ -115,6 +128,15 @@
 	.weekday {
 		text-align: center;
 		font-size: 0.875rem;
+	}
+
+	/* Same padding and line height as the day number next to it, so the two line up */
+	.week {
+		padding-block-start: 0.375rem;
+		font-size: 0.75rem;
+		line-height: 1.5rem;
+		font-variant-numeric: tabular-nums;
+		text-align: end;
 	}
 
 	.day {
@@ -170,6 +192,10 @@
 		.day {
 			--dsc-button-padding: 0.125rem 0;
 		}
+
+		.week {
+			padding-block-start: 0.125rem;
+		}
 	}
 
 	.pills,
@@ -202,6 +228,15 @@
 			padding: 0.75rem 1rem;
 			text-align: start;
 			background: var(--pg-page-tinted);
+		}
+
+		.corner,
+		.week {
+			background: var(--pg-page-tinted);
+		}
+
+		.week {
+			padding: 0.5rem 0.625rem;
 		}
 
 		.day {
