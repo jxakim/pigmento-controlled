@@ -21,6 +21,7 @@
 	const layers = $derived(getVisibleLayers());
 	const items = $derived(layers.flatMap((layer) => layer.getItems(getRange(period))));
 	const itemsByDay = $derived(groupByDay(items));
+	const appointments = $derived(items.filter((item) => item.layer === "appointments"));
 	const hours = $derived(getVisibleHours(items, getRange(period)));
 	const dayItems = $derived(itemsByDay.get(formatIsoDate(period.date)) ?? []);
 	const showLegend = $derived(period.level === "month" || period.level === "day");
@@ -79,7 +80,7 @@
 >
 	<!-- Under the title on desktop. On mobile there's no room next to the arrows, so it goes above the view -->
 	{#snippet legend()}
-		<CalendarLegend />
+		<CalendarLegend {appointments} />
 	{/snippet}
 
 	<CalendarToolbar
@@ -96,7 +97,7 @@
 		bind:clientWidth={bodyWidth}
 	>
 		{#if showLegend && !desktop.current}
-			<CalendarLegend />
+			<CalendarLegend {appointments} />
 		{/if}
 		{#if period.level === "day"}
 			<WorkHoursCard

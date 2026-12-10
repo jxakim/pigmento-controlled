@@ -100,9 +100,9 @@ h3 {
 
 .pg-dot {
 	flex: none;
-	width: var(--dot-size, 0.5rem);
-	height: var(--dot-size, 0.5rem);
-	border-radius: 50%;
+	width: var(--dot-size, 0.6rem);
+	height: var(--dot-size, 0.6rem);
+	border-radius: 2px;
 	background: var(--dot-color);
 }
 

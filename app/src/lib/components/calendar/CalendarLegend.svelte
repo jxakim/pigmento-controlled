@@ -1,8 +1,20 @@
 <script lang="ts">
 	import { type AppointmentTypeId, appointmentTypes } from "#lib/calendar/appointmentTypes.ts";
 	import { appointmentTypeColors } from "#lib/calendar/colors.ts";
+	import type { CalendarItem } from "#lib/calendar/logic/items.ts";
+
+	type Props = {
+		/** The appointments in the period shown, counted per type */
+		appointments: CalendarItem[];
+	};
+
+	const { appointments }: Props = $props();
 
 	const typeIds = Object.keys(appointmentTypes) as AppointmentTypeId[];
+
+	function count(type: AppointmentTypeId): number {
+		return appointments.filter((appointment) => appointment.kind === type).length;
+	}
 </script>
 
 <ul
@@ -17,6 +29,7 @@
 				aria-hidden="true"
 			></span>
 			{appointmentTypes[type].label}
+			<span class="count pg-subtle">{count(type)}</span>
 		</li>
 	{/each}
 </ul>
@@ -34,5 +47,9 @@
 		display: flex;
 		align-items: center;
 		gap: 0.375rem;
+	}
+
+	.count {
+		font-variant-numeric: tabular-nums;
 	}
 </style>
