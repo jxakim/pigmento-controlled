@@ -132,7 +132,7 @@
 
 	<div class="toolbar-actions">
 		<fieldset
-			class="toolbar-views pg-panel"
+			class="toolbar-views"
 			data-color="brand1"
 		>
 			<legend class="ds-sr-only">Visning</legend>
@@ -229,11 +229,31 @@
 		}
 
 		.toolbar-views {
+			flex: none;
 			gap: 0.25rem;
 			padding: 0.25rem;
-			border: 1px solid var(--pg-panel-border);
-			background: var(--pg-panel-background);
+			border-radius: var(--ds-border-radius-lg);
+			background: var(--ds-color-neutral-background-tinted);
 		}
+
+		.toolbar-views button {
+			--dsc-button-background--hover: var(--ds-color-neutral-surface-hover);
+			--dsc-button-background--active: var(--ds-color-neutral-surface-active);
+			flex: none;
+		}
+
+		.toolbar-views button[aria-pressed="true"] {
+			--dsc-button-background: var(--pg-panel-background);
+			--dsc-button-background--hover: var(--pg-panel-background);
+			--dsc-button-background--active: var(--pg-panel-background);
+			--dsc-button-color: var(--ds-color-neutral-text-default);
+		}
+
+		/* The focus ring is a box-shadow too */
+		.toolbar-views button[aria-pressed="true"]:not(:focus-visible) {
+			box-shadow: var(--ds-shadow-xs);
+		}
+
 		.wide,
 		.toolbar:global(.measuring) {
 			flex-direction: row;
@@ -247,13 +267,6 @@
 
 		.wide .toolbar-actions {
 			margin-inline-start: auto;
-		}
-
-		.wide .toolbar-views,
-		.wide .toolbar-views button,
-		.toolbar:global(.measuring) .toolbar-views,
-		.toolbar:global(.measuring) .toolbar-views button {
-			flex: none;
 		}
 	}
 </style>
