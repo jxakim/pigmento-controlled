@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getItemColor, layerColors } from "#lib/calendar/colors.ts";
-	import { type CalendarItem, formatTimeRange } from "#lib/calendar/logic/items.ts";
+	import { type CalendarItem, formatDuration, formatTimeRange } from "#lib/calendar/logic/items.ts";
 	import { formatDay } from "#lib/calendar/logic/period.ts";
 
 	type Props = {
@@ -61,6 +61,7 @@
 				></span>
 				{shift.label}
 				<span class="time">{formatTimeRange(shift)}</span>
+				<span class="duration">· {formatDuration(shift)}</span>
 			</li>
 		{:else}
 			<li class="pg-subtle">Ingen arbeidstid planlagt</li>
@@ -76,11 +77,16 @@
 				{@const color = getItemColor(appointment)}
 				<li
 					class="appointment"
-					style:background={color.background}
-					style:color={color.text}
+					style:--item-background={color.background}
+					style:--item-text={color.text}
 				>
-					<strong class="pg-truncate">{appointment.label}</strong>
+					<span
+						class="pg-dot"
+						style:--dot-color={color.background}
+						aria-hidden="true"
+					></span>
 					<span class="time">{formatTimeRange(appointment)}</span>
+					<span class="label pg-truncate">{appointment.label}</span>
 				</li>
 			{/each}
 		</ul>
@@ -155,6 +161,78 @@
 		gap: 0.125rem;
 		padding: 1rem 1rem;
 		border-radius: var(--ds-border-radius-md);
+		background: var(--item-background);
+		color: var(--item-text);
+	}
+
+	.label {
+		order: -1;
+		font-weight: bold;
+	}
+
+	.duration,
+	.appointment .pg-dot {
+		display: none;
+	}
+
+	@media (width < 57.5rem) {
+		.day-panel {
+			gap: 0.25rem;
+		}
+
+		.day-panel-header h2 {
+			color: var(--ds-color-neutral-text-subtle);
+			font-family: var(--pg-font-body);
+			font-size: 0.75rem;
+			font-weight: 500;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+		}
+
+		.shifts {
+			color: var(--ds-color-neutral-text-subtle);
+		}
+
+		.swatch {
+			display: none;
+		}
+
+		.duration {
+			display: inline;
+		}
+
+		.appointments,
+		.day-panel > p {
+			margin-block-start: 0.75rem;
+		}
+
+		.appointments {
+			gap: 0.5rem;
+		}
+
+		.appointment {
+			flex-direction: row;
+			align-items: center;
+			gap: 0.5rem;
+			padding: 0.25rem 0;
+			border-radius: 0;
+			background: none;
+			color: inherit;
+		}
+
+		.appointment .pg-dot {
+			display: block;
+		}
+
+		.appointment .time {
+			flex: none;
+			font-weight: bold;
+		}
+
+		.label {
+			order: 0;
+			font-weight: normal;
+		}
 	}
 
 	@media (height < 45rem) {

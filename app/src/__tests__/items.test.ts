@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	type CalendarItem,
+	formatDuration,
 	formatTimeRange,
 	formatTimeStart,
 	formatWorkHours,
@@ -165,6 +166,16 @@ describe("groupByDay", () => {
 
 	it("skips invalid items", () => {
 		expect(groupByDay([item("bad", "zzz")]).size).toBe(0);
+	});
+});
+
+describe("formatDuration", () => {
+	it.each([
+		["whole hours", "2026-11-05T08:00", "2026-11-05T19:00", "11 t"],
+		["a half hour", "2026-11-05T10:00", "2026-11-05T18:30", "8,5 t"],
+		["until midnight", "2026-11-05T12:00", "2026-11-06T00:00", "12 t"],
+	])("%s", (_, start, end, duration) => {
+		expect(formatDuration(item(start, end))).toBe(duration);
 	});
 });
 

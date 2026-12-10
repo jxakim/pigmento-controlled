@@ -175,11 +175,6 @@
 		.calendar {
 			gap: 1rem;
 		}
-
-		.calendar > :global(.toolbar) {
-			padding-block-end: 1rem;
-			border-block-end: 1px solid var(--ds-color-neutral-border-subtle);
-		}
 	}
 
 	@media (width >= 57.5rem) {
