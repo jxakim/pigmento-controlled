@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { getItemColor } from "#lib/calendar/colors.ts";
+	import { getItemColor, layerColors } from "#lib/calendar/colors.ts";
 	import { type CalendarItem, formatTimeRange } from "#lib/calendar/logic/items.ts";
-	import { formatTitle } from "#lib/calendar/logic/period.ts";
+	import { formatDay } from "#lib/calendar/logic/period.ts";
 
 	type Props = {
 		date: Date;
@@ -13,56 +13,81 @@
 
 	const { date, items, wide = false, onopen }: Props = $props();
 
-	// How many entries fit without scrolling: in the low fixed-height card (mobile and small desktop),
-	// and in the right column on wide desktop. The rest are summed up as "og N fler"
-	const maxShown = 2;
-	const maxShownWide = 8;
-
-	const entries = $derived(items.filter((item) => item.layer === "appointments"));
+	const shifts = $derived(items.filter((item) => item.layer === "workHours"));
+	const appointments = $derived(items.filter((item) => item.layer === "appointments"));
 </script>
 
-<!-- Only <span>s inside: a button may not contain block elements like <div> or <ul> -->
-<button
-	type="button"
-	class="ds-card day-panel"
+<section
+	class="day-panel"
 	class:wide
-	onclick={onopen}
+	aria-labelledby="day-card-title"
 >
-	<span class="day-panel-title">
-		{formatTitle({ level: "day", date })}
-		<span
-			class="material-symbols-outlined"
-			aria-hidden="true"
+	<header class="day-panel-header">
+		<h2
+			id="day-card-title"
+			class="ds-heading pg-truncate"
+			data-size="md"
 		>
-			chevron_right
-		</span>
-	</span>
-
-	{#each entries as entry, index (entry.id)}
-		<span
-			class="entry"
-			class:extra={index >= maxShown}
-			class:extra-wide={index >= maxShownWide}
+			{formatDay(date)}
+		</h2>
+		<button
+			type="button"
+			class="ds-button"
+			data-variant="tertiary"
+			data-size="sm"
+			data-icon
+			aria-label="Åpne dagen"
+			onclick={onopen}
 		>
 			<span
-				class="pg-dot"
-				style:--dot-color={getItemColor(entry).background}
+				class="material-symbols-outlined"
 				aria-hidden="true"
-			></span>
-			<span class="time">{formatTimeRange(entry)}</span>
-			<span class="pg-truncate">{entry.label}</span>
-		</span>
-	{:else}
-		<span class="pg-truncate pg-subtle">Ingen avtaler</span>
-	{/each}
+			>
+				chevron_right
+			</span>
+		</button>
+	</header>
 
-	{#if entries.length > maxShown}
-		<span class="hidden-count pg-truncate pg-subtle">og {entries.length - maxShown} fler</span>
+	<ul
+		class="shifts ds-list--unstyled"
+		style:--band-color={layerColors.workHours.background}
+		aria-label="Arbeidstid"
+	>
+		{#each shifts as shift (shift.id)}
+			<li>
+				<span
+					class="swatch pg-band-{shift.kind}"
+					aria-hidden="true"
+				></span>
+				{shift.label}
+				<span class="time">{formatTimeRange(shift)}</span>
+			</li>
+		{:else}
+			<li class="pg-subtle">Ingen arbeidstid planlagt</li>
+		{/each}
+	</ul>
+
+	{#if appointments.length > 0}
+		<ul
+			class="appointments ds-list--unstyled"
+			aria-label="Avtaler"
+		>
+			{#each appointments as appointment (appointment.id)}
+				{@const color = getItemColor(appointment)}
+				<li
+					class="appointment"
+					style:background={color.background}
+					style:color={color.text}
+				>
+					<strong class="pg-truncate">{appointment.label}</strong>
+					<span class="time">{formatTimeRange(appointment)}</span>
+				</li>
+			{/each}
+		</ul>
+	{:else}
+		<p class="pg-subtle">Ingen avtaler</p>
 	{/if}
-	{#if entries.length > maxShownWide}
-		<span class="hidden-count-wide pg-truncate pg-subtle">og {entries.length - maxShownWide} fler</span>
-	{/if}
-</button>
+</section>
 
 <style>
 	.day-panel {
@@ -72,52 +97,76 @@
 		display: flex;
 		flex: none;
 		flex-direction: column;
-		gap: 0.375rem;
-		/* Fixed height, so the grid above never jumps when another day is selected */
+		gap: 1.5rem;
+		/* Fixed height, so the grid above never jumps when another day is selected. The appointments
+		   scroll inside it instead */
 		height: 11rem;
-		box-shadow: var(--ds-shadow-xs);
+		font-size: 0.875rem;
 	}
 
-	.day-panel-title {
+	.day-panel-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		font-weight: bold;
+		gap: 0.5rem;
+		/* The button's own padding shouldn't make the header taller than the heading */
+		margin-block: -0.375rem;
 	}
 
-	.entry {
+	.day-panel-header .material-symbols-outlined {
+		font-size: 1.25rem;
+	}
+
+	.shifts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+	}
+
+	.shifts li {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 0.375rem;
+	}
+
+	.swatch {
+		width: 1rem;
+		height: 0.75rem;
+		border-radius: 2px;
 	}
 
 	.time {
-		flex: none;
 		font-variant-numeric: tabular-nums;
+	}
+
+	.appointments {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 0.4rem;
+		min-height: 0;
+		overflow-y: auto;
+	}
+
+	.appointment {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		gap: 0.125rem;
+		padding: 1rem 1rem;
+		border-radius: var(--ds-border-radius-md);
 	}
 
 	@media (height < 45rem) {
 		.day-panel {
-			--dsc-card-padding: 0.75rem 1rem;
+			--dsc-card-padding: 1rem 1rem;
 			height: 9rem;
-			gap: 0.125rem;
+			gap: 0.5rem;
 		}
-	}
-
-	/* Never scrolls: what doesn't fit is left out and counted in "og N fler" */
-	.day-panel {
-		overflow: hidden;
-	}
-
-	.day-panel:not(.wide) .extra,
-	.day-panel:not(.wide) .hidden-count-wide {
-		display: none;
 	}
 
 	@media (width >= 57.5rem) {
 		.day-panel {
-			--dsc-card-background: var(--pg-panel-background);
-			--dsc-card-border-color: var(--pg-panel-border);
 			height: auto;
 		}
 	}
@@ -126,10 +175,5 @@
 		align-self: start;
 		min-height: 14rem;
 		max-height: 100%;
-	}
-
-	.wide .extra-wide,
-	.wide .hidden-count {
-		display: none;
 	}
 </style>

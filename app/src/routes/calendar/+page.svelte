@@ -37,7 +37,7 @@
 	// Wide layout: the day card or work hours in a column to the right of the grid, with the toolbar on one row
 	// above the grid. Chosen when that row fits next to the column, instead of at a fixed screen width, so
 	// the toolbar's actions and the column always move down together (titles differ a lot in length)
-	const sidePanelRem = 20;
+	const sidePanelRem = 25;
 	const columnGapRem = 1.5;
 
 	const desktop = new MediaQuery("width >= 57.5rem");
