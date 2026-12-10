@@ -28,7 +28,7 @@
 				style:--dot-color={appointmentTypeColors[type].background}
 				aria-hidden="true"
 			></span>
-			{appointmentTypes[type].label}
+			<span class="pg-truncate">{appointmentTypes[type].label}</span>
 			<span class="count pg-subtle">{count(type)}</span>
 		</li>
 	{/each}
@@ -51,5 +51,21 @@
 
 	.count {
 		font-variant-numeric: tabular-nums;
+	}
+
+	/* One line: the labels shorten before it wraps */
+	@media (width < 57.5rem) {
+		.legend {
+			flex-wrap: nowrap;
+			gap: 0.75rem;
+		}
+
+		li {
+			min-width: 0;
+		}
+
+		.count {
+			flex: none;
+		}
 	}
 </style>
