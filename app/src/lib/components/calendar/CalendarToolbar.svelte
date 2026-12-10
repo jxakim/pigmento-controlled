@@ -234,7 +234,6 @@
 		border: 0;
 		border-radius: var(--ds-border-radius-lg);
 		background: var(--ds-color-neutral-background-tinted);
-
 	}
 
 	.toolbar-views button {
@@ -251,6 +250,10 @@
 		.weeks,
 		.toolbar:not([data-level="day"]) .today {
 			display: none;
+		}
+
+		.toolbar-title {
+			font-size: var(--ds-heading-md-font-size);
 		}
 	}
 
