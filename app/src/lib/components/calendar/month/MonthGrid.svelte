@@ -63,6 +63,12 @@
 				{day.getDate()}
 			</span>
 			<span
+				class="open-hint material-symbols-outlined pg-subtle"
+				aria-hidden="true"
+			>
+				chevron_right
+			</span>
+			<span
 				class="dots"
 				aria-hidden="true"
 			>
@@ -166,8 +172,20 @@
 		}
 	}
 
-	.pills {
+	.pills,
+	.open-hint {
 		display: none;
+	}
+
+	/* A second click on the selected day opens it: the only visible hint of that for mouse users */
+	@media (hover: hover) and (pointer: fine) and (width >= 57.5rem) {
+		.day[aria-pressed="true"]:hover .open-hint {
+			display: block;
+			position: absolute;
+			top: 0.625rem;
+			right: 0.5rem;
+			font-size: 1.25rem;
+		}
 	}
 
 	@media (width >= 57.5rem) {
@@ -188,6 +206,7 @@
 			--dsc-button-border-radius: 0;
 			--dsc-button-background: var(--pg-panel-background);
 			--dsc-button-background--active: var(--dsc-button-background--hover);
+			position: relative;
 			align-items: stretch;
 			gap: 0.5rem;
 			overflow: hidden;
