@@ -22,6 +22,10 @@
 	class:wide
 	aria-labelledby="day-card-title"
 >
+	<hr
+		aria-hidden="true"
+		class="ds-divider"
+	>
 	<header class="day-panel-header">
 		<h2
 			id="day-card-title"
@@ -171,13 +175,20 @@
 	}
 
 	.duration,
-	.appointment .pg-dot {
+	.appointment .pg-dot,
+	.ds-divider {
 		display: none;
 	}
 
 	@media (width < 57.5rem) {
 		.day-panel {
 			gap: 0.25rem;
+		}
+
+		.ds-divider {
+			display: block;
+			flex: none;
+			margin: 0 0 0.75rem;
 		}
 
 		.day-panel-header h2 {
