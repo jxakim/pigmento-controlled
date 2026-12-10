@@ -62,6 +62,7 @@
 <header
 	class="toolbar"
 	class:wide
+	data-level={period.level}
 	bind:this={toolbar}
 >
 	<div class="toolbar-top">
@@ -86,7 +87,7 @@
 
 		<div class="toolbar-title-wrapper">
 			<p
-				class="ds-paragraph pg-subtle"
+				class="weeks ds-paragraph pg-subtle"
 				data-size="sm"
 			>
 				{formatMonthWeeks(period.date)}
@@ -131,7 +132,7 @@
 
 			<button
 				type="button"
-				class="ds-button"
+				class="ds-button today"
 				data-variant="tertiary"
 				aria-disabled={isToday}
 				onclick={showToday}
@@ -242,6 +243,15 @@
 
 	.toolbar-views button[aria-pressed="false"] {
 		--dsc-button-color: var(--ds-color-neutral-text-default);
+	}
+
+	/* Mobile doesnt have much room next to the title. "I dag" stays in the day view, where you most often
+	   need to jump back */
+	@media (width < 57.5rem) {
+		.weeks,
+		.toolbar:not([data-level="day"]) .today {
+			display: none;
+		}
 	}
 
 	@media (width >= 57.5rem) {
