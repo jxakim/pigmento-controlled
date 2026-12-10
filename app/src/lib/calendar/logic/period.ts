@@ -146,6 +146,11 @@ function lastDay({ end }: Range): Date {
 	return new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1);
 }
 
+// "Onsdag 2. desember": the day title without the year
+export function formatDay(date: Date): string {
+	return capitalize(`${weekdayNames[date.getDay()]} ${date.getDate()}. ${monthNames[date.getMonth()]}`);
+}
+
 export function formatTitle(period: Period): string {
 	const { level, date } = period;
 	const year = date.getFullYear();
@@ -163,7 +168,7 @@ export function formatTitle(period: Period): string {
 		}
 
 		case "day":
-			return capitalize(`${weekdayNames[date.getDay()]} ${date.getDate()}. ${monthNames[date.getMonth()]} ${year}`);
+			return `${formatDay(date)} ${year}`;
 	}
 }
 

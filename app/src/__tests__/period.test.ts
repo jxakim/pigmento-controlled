@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { formatIsoDate, parseIsoDate } from "../lib/calendar/logic/dates";
 import {
 	formatCompact,
+	formatDay,
 	formatMonthWeeks,
 	formatTitle,
 	getKey,
@@ -107,6 +108,15 @@ describe("formatTitle", () => {
 		[period("day", "2026-12-01"), "Tirsdag 1. desember 2026"],
 	])("%o → %s", (p, title) => {
 		expect(formatTitle(p)).toBe(title);
+	});
+});
+
+describe("formatDay", () => {
+	it.each([
+		["2026-12-02", "Onsdag 2. desember"],
+		["2027-01-03", "Søndag 3. januar"],
+	])("%s → %s", (date, title) => {
+		expect(formatDay(parseIsoDate(date))).toBe(title);
 	});
 });
 
