@@ -34,10 +34,10 @@
 		}
 	});
 
-	// Wide layout: the legend and day card in a column to the right of the grid, with the toolbar on one row
+	// Wide layout: the day card or work hours in a column to the right of the grid, with the toolbar on one row
 	// above the grid. Chosen when that row fits next to the column, instead of at a fixed screen width, so
 	// the toolbar's actions and the column always move down together (titles differ a lot in length)
-	const sidePanelRem = 20;
+	const sidePanelRem = 30;
 	const columnGapRem = 1.5;
 
 	const desktop = new MediaQuery("width >= 57.5rem");
@@ -78,11 +78,17 @@
 	style:--side-panel-width="{sidePanelRem}rem"
 	style:--column-gap="{columnGapRem}rem"
 >
+	<!-- Under the title on desktop. On mobile there's no room next to the arrows, so it goes above the view -->
+	{#snippet legend()}
+		<CalendarLegend {appointments} />
+	{/snippet}
+
 	<CalendarToolbar
 		{period}
 		backLevel={previous?.level}
-		{wide}
 		bind:oneRowWidth={toolbarOneRowWidth}
+		oneRow={wide}
+		belowTitle={showLegend && desktop.current ? legend : undefined}
 		onnavigate={navigate}
 		onback={goBack}
 	/>
@@ -91,11 +97,8 @@
 		class="body"
 		bind:clientWidth={bodyWidth}
 	>
-		{#if showLegend}
-			<CalendarLegend
-				{appointments}
-				{wide}
-			/>
+		{#if showLegend && !desktop.current}
+			<CalendarLegend {appointments} />
 		{/if}
 		{#if period.level === "day"}
 			<WorkHoursCard
@@ -111,6 +114,7 @@
 				<MonthGrid
 					date={period.date}
 					{itemsByDay}
+					showPills={wide}
 					onselect={(date) => navigate({ level: isSameDay(date, period.date) ? "day" : "month", date })}
 				/>
 			{:else if period.level === "day"}
@@ -173,11 +177,6 @@
 		.calendar {
 			gap: 1rem;
 		}
-
-		.calendar > :global(.toolbar) {
-			padding-block-end: 1rem;
-			border-block-end: 1px solid var(--ds-color-neutral-border-subtle);
-		}
 	}
 
 	@media (width >= 57.5rem) {
@@ -188,19 +187,8 @@
 
 		.month .body {
 			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			grid-template-rows: minmax(0, 1fr) 9rem;
-			column-gap: var(--column-gap);
+			grid-template-rows: minmax(0, 1fr) 12rem;
 		}
-
-		.month .view {
-			grid-column: 1 / -1;
-			grid-row: 1;
-		}
-	}
-
-	.wide.side-panel > :global(.toolbar) {
-		margin-inline-end: calc(var(--side-panel-width) + var(--column-gap));
 	}
 
 	.wide.side-panel .body {

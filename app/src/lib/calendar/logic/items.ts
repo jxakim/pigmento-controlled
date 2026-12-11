@@ -51,6 +51,17 @@ function formatEnd(segment: CalendarItem): string {
 	return segment.end.slice(0, 10) > segment.start.slice(0, 10) ? "24:00" : segment.end.slice(11, 16);
 }
 
+// "11 t" or "8,5 t"
+export function formatDuration(segment: CalendarItem): string {
+	const minutes = (time: string) => {
+		const [hour, minute] = time.split(":").map(Number);
+		return hour * 60 + minute;
+	};
+	const hours = (minutes(formatEnd(segment)) - minutes(segment.start.slice(11, 16))) / 60;
+
+	return `${hours.toLocaleString("nb-NO", { maximumFractionDigits: 1 })} t`;
+}
+
 export function formatTimeRange(segment: CalendarItem): string {
 	if (segment.allDay) return "Hele dagen";
 
