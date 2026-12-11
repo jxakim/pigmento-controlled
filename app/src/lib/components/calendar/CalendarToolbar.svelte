@@ -1,19 +1,38 @@
 <script lang="ts">
+	import type { Snippet } from "svelte";
 	import { isSameDay, today } from "#lib/calendar/logic/dates.ts";
-	import { formatCompact, formatTitle, type Level, levels, move, type Period } from "#lib/calendar/logic/period.ts";
+	import {
+		formatCompact,
+		formatMonthWeeks,
+		formatTitle,
+		type Level,
+		levels,
+		move,
+		type Period,
+	} from "#lib/calendar/logic/period.ts";
 
 	type Props = {
 		period: Period;
 		backLevel?: Level;
-		/** One row, with the actions on the right. Otherwise the actions get their own line under the title */
-		wide?: boolean;
 		/** Out: how wide the toolbar needs to be to fit on one row, in px. The page uses it to choose its layout */
 		oneRowWidth?: number;
+		/** Desktop: everything on one row. Otherwise the switcher gets a row of its own, as on mobile */
+		oneRow?: boolean;
+		/** Shown under the title, such as the legend */
+		belowTitle?: Snippet;
 		onnavigate: (next: Period) => void;
 		onback: () => void;
 	};
 
-	let { period, backLevel, wide = false, oneRowWidth = $bindable(0), onnavigate, onback }: Props = $props();
+	let {
+		period,
+		backLevel,
+		oneRowWidth = $bindable(0),
+		oneRow = false,
+		belowTitle,
+		onnavigate,
+		onback,
+	}: Props = $props();
 
 	let toolbar: HTMLElement;
 
@@ -50,7 +69,8 @@
 
 <header
 	class="toolbar"
-	class:wide
+	class:one-row={oneRow}
+	data-level={period.level}
 	bind:this={toolbar}
 >
 	<div class="toolbar-top">
@@ -73,15 +93,31 @@
 			</button>
 		{/if}
 
-		<h1
-			class="toolbar-title ds-heading pg-truncate"
-			data-size="sm"
-			aria-live="polite"
-		>
-			<span class="toolbar-title-long">{formatTitle(period)}</span>
-			<span class="toolbar-title-compact">{formatCompact(period)}</span>
-		</h1>
+		<div class="toolbar-title-wrapper">
+			<p
+				class="weeks ds-paragraph pg-subtle"
+				data-size="sm"
+			>
+				{formatMonthWeeks(period.date)}
+			</p>
 
+			<h1
+				class="toolbar-title ds-heading pg-truncate"
+				data-size="lg"
+				aria-live="polite"
+			>
+				<span class="toolbar-title-long">{formatTitle(period)}</span>
+				<span class="toolbar-title-compact">{formatCompact(period)}</span>
+			</h1>
+			{#if belowTitle}
+				<div class="toolbar-below-title">
+					{@render belowTitle()}
+				</div>
+			{/if}
+		</div>
+	</div>
+
+	<div class="toolbar-actions">
 		<div
 			class="toolbar-steps"
 			data-size="sm"
@@ -104,7 +140,7 @@
 
 			<button
 				type="button"
-				class="ds-button"
+				class="ds-button today"
 				data-variant="tertiary"
 				aria-disabled={isToday}
 				onclick={showToday}
@@ -128,12 +164,10 @@
 				</span>
 			</button>
 		</div>
-	</div>
 
-	<div class="toolbar-actions">
 		<fieldset
-			class="toolbar-views pg-panel"
-			data-color="brand1"
+			class="toolbar-views"
+			data-color="neutral"
 		>
 			<legend class="ds-sr-only">Visning</legend>
 
@@ -154,10 +188,16 @@
 </header>
 
 <style>
+	/* Mobile: the arrows stay next to the title, and the switcher gets a row of its own. The actions
+	   box is left out of the layout here, so its two parts can go in different places */
 	.toolbar {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			"top steps"
+			"views views";
+		align-items: end;
+		gap: 0.75rem 0.4rem;
 	}
 
 	.toolbar .material-symbols-outlined {
@@ -166,17 +206,20 @@
 
 	.toolbar-top {
 		display: flex;
-		align-items: center;
+		grid-area: top;
+		align-items: flex-end;
 		gap: 0.4rem;
 	}
 
 	.toolbar-steps {
 		display: flex;
+		grid-area: steps;
 		align-items: center;
 	}
-
-	.toolbar-title {
+	.toolbar-title-wrapper {
+		display: flex;
 		flex: 1;
+		flex-direction: column;
 		min-width: 0;
 	}
 
@@ -184,19 +227,24 @@
 		display: none;
 	}
 
+	.toolbar-below-title {
+		margin-block-start: 0.5rem;
+	}
+
 	.toolbar-actions {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
+		display: contents;
 	}
 
 	.toolbar-views {
 		display: flex;
+		grid-area: views;
 		flex: 1;
 		min-inline-size: 0;
 		margin: 0;
 		padding: 0;
 		border: 0;
+		border-radius: var(--ds-border-radius-lg);
+		background: var(--ds-color-neutral-background-tinted);
 	}
 
 	.toolbar-views button {
@@ -207,17 +255,33 @@
 		--dsc-button-color: var(--ds-color-neutral-text-default);
 	}
 
-	@media (width >= 57.5rem) {
-		.toolbar-top {
-			gap: 1.5rem;
-		}
-
-		.back {
+	/* Mobile doesnt have much room next to the title. "I dag" stays in the day view, where you most often
+	   need to jump back */
+	@media (width < 57.5rem) {
+		.weeks,
+		.toolbar:not([data-level="day"]) .today {
 			display: none;
 		}
 
 		.toolbar-title {
-			flex: none;
+			font-size: var(--ds-heading-md-font-size);
+		}
+	}
+
+	@media (width >= 57.5rem) {
+		/* Narrow desktop: the mobile grid, but with more room between the title and the arrows */
+		.toolbar {
+			column-gap: 1.5rem;
+		}
+
+		/* "I dag" on the legend's line. Lined up by the text, not the box: the buttons are taller than a
+		   line of the legend, so their bottom edges lining up leaves "I dag" higher than the legend */
+		.toolbar:not(.one-row) :is(.toolbar-top, .toolbar-steps) {
+			align-self: last baseline;
+		}
+
+		.back {
+			display: none;
 		}
 
 		.toolbar-title-long {
@@ -229,31 +293,48 @@
 		}
 
 		.toolbar-views {
-			gap: 0.25rem;
-			padding: 0.25rem;
-			border: 1px solid var(--pg-panel-border);
-			background: var(--pg-panel-background);
+			gap: 0.1rem;
 		}
-		.wide,
+
+		.toolbar-views button {
+			--dsc-button-background--hover: var(--ds-color-neutral-surface-hover);
+			--dsc-button-background--active: var(--ds-color-neutral-surface-active);
+		}
+
+		/* Wide desktop, and while measuring: everything on one row, the arrows next to the switcher at
+		   the bottom of the title block */
+		.one-row,
 		.toolbar:global(.measuring) {
-			flex-direction: row;
-			align-items: center;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: flex-end;
 			justify-content: space-between;
+			gap: 0.75rem 1.5rem;
+		}
+
+		:is(.one-row, .toolbar:global(.measuring)) .toolbar-actions {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		:is(.one-row, .toolbar:global(.measuring)) :is(.toolbar-title-wrapper, .toolbar-views, .toolbar-views button) {
+			flex: none;
+		}
+		.toolbar-views button[aria-pressed="true"] {
+			--dsc-button-background: var(--pg-panel-background);
+			--dsc-button-background--hover: var(--pg-panel-background);
+			--dsc-button-background--active: var(--pg-panel-background);
+			--dsc-button-color: var(--ds-color-neutral-text-default);
+		}
+
+		.toolbar-views button[aria-pressed="true"]:not(:focus-visible) {
+			box-shadow: var(--ds-shadow-xs);
 		}
 
 		.toolbar:global(.measuring) {
+			flex-wrap: nowrap;
 			width: max-content;
-		}
-
-		.wide .toolbar-actions {
-			margin-inline-start: auto;
-		}
-
-		.wide .toolbar-views,
-		.wide .toolbar-views button,
-		.toolbar:global(.measuring) .toolbar-views,
-		.toolbar:global(.measuring) .toolbar-views button {
-			flex: none;
 		}
 	}
 </style>
