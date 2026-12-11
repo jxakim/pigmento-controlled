@@ -37,7 +37,7 @@
 	// Wide layout: the day card or work hours in a column to the right of the grid, with the toolbar on one row
 	// above the grid. Chosen when that row fits next to the column, instead of at a fixed screen width, so
 	// the toolbar's actions and the column always move down together (titles differ a lot in length)
-	const sidePanelRem = 25;
+	const sidePanelRem = 30;
 	const columnGapRem = 1.5;
 
 	const desktop = new MediaQuery("width >= 57.5rem");
@@ -87,6 +87,7 @@
 		{period}
 		backLevel={previous?.level}
 		bind:oneRowWidth={toolbarOneRowWidth}
+		oneRow={wide}
 		belowTitle={showLegend && desktop.current ? legend : undefined}
 		onnavigate={navigate}
 		onback={goBack}
@@ -113,6 +114,7 @@
 				<MonthGrid
 					date={period.date}
 					{itemsByDay}
+					showPills={wide}
 					onselect={(date) => navigate({ level: isSameDay(date, period.date) ? "day" : "month", date })}
 				/>
 			{:else if period.level === "day"}
@@ -185,12 +187,8 @@
 
 		.month .body {
 			display: grid;
-			grid-template-rows: minmax(0, 1fr) 9rem;
+			grid-template-rows: minmax(0, 1fr) 12rem;
 		}
-	}
-
-	.wide.side-panel > :global(.toolbar) {
-		margin-inline-end: calc(var(--side-panel-width) + var(--column-gap));
 	}
 
 	.wide.side-panel .body {

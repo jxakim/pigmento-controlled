@@ -16,13 +16,23 @@
 		backLevel?: Level;
 		/** Out: how wide the toolbar needs to be to fit on one row, in px. The page uses it to choose its layout */
 		oneRowWidth?: number;
+		/** Desktop: everything on one row. Otherwise the switcher gets a row of its own, as on mobile */
+		oneRow?: boolean;
 		/** Shown under the title, such as the legend */
 		belowTitle?: Snippet;
 		onnavigate: (next: Period) => void;
 		onback: () => void;
 	};
 
-	let { period, backLevel, oneRowWidth = $bindable(0), belowTitle, onnavigate, onback }: Props = $props();
+	let {
+		period,
+		backLevel,
+		oneRowWidth = $bindable(0),
+		oneRow = false,
+		belowTitle,
+		onnavigate,
+		onback,
+	}: Props = $props();
 
 	let toolbar: HTMLElement;
 
@@ -59,6 +69,7 @@
 
 <header
 	class="toolbar"
+	class:one-row={oneRow}
 	data-level={period.level}
 	bind:this={toolbar}
 >
@@ -258,29 +269,19 @@
 	}
 
 	@media (width >= 57.5rem) {
-		/* The actions stay on the title's row while they fit, and only wrap to a line of their own when they
-		   don't. space-between puts them on the right in one row, and at the start once wrapped */
+		/* Narrow desktop: the mobile grid, but with more room between the title and the arrows */
 		.toolbar {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: flex-end;
-			justify-content: space-between;
-			gap: 0.75rem 1.5rem;
+			column-gap: 1.5rem;
 		}
 
-		/* The arrows next to the switcher, both at the bottom of the title block */
-		.toolbar-actions {
-			display: flex;
-			align-items: center;
-			gap: 0.75rem;
+		/* "I dag" on the legend's line. Lined up by the text, not the box: the buttons are taller than a
+		   line of the legend, so their bottom edges lining up leaves "I dag" higher than the legend */
+		.toolbar:not(.one-row) :is(.toolbar-top, .toolbar-steps) {
+			align-self: last baseline;
 		}
 
 		.back {
 			display: none;
-		}
-
-		.toolbar-title-wrapper {
-			flex: none;
 		}
 
 		.toolbar-title-long {
@@ -292,16 +293,34 @@
 		}
 
 		.toolbar-views {
-			flex: none;
 			gap: 0.1rem;
 		}
 
 		.toolbar-views button {
 			--dsc-button-background--hover: var(--ds-color-neutral-surface-hover);
 			--dsc-button-background--active: var(--ds-color-neutral-surface-active);
-			flex: none;
 		}
 
+		/* Wide desktop, and while measuring: everything on one row, the arrows next to the switcher at
+		   the bottom of the title block */
+		.one-row,
+		.toolbar:global(.measuring) {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: flex-end;
+			justify-content: space-between;
+			gap: 0.75rem 1.5rem;
+		}
+
+		:is(.one-row, .toolbar:global(.measuring)) .toolbar-actions {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		:is(.one-row, .toolbar:global(.measuring)) :is(.toolbar-title-wrapper, .toolbar-views, .toolbar-views button) {
+			flex: none;
+		}
 		.toolbar-views button[aria-pressed="true"] {
 			--dsc-button-background: var(--pg-panel-background);
 			--dsc-button-background--hover: var(--pg-panel-background);

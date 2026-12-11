@@ -7,15 +7,17 @@
 	type Props = {
 		date: Date;
 		itemsByDay: Map<string, CalendarItem[]>;
+		/** Desktop: the appointments as pills in the cells. Otherwise dots, and the day card lists them */
+		showPills?: boolean;
 		onselect: (date: Date) => void;
 	};
 
-	const { date, itemsByDay, onselect }: Props = $props();
+	const { date, itemsByDay, showPills = false, onselect }: Props = $props();
 
 	const weekdays = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
 	const days = $derived(getMonthGridDays(date.getFullYear(), date.getMonth()));
 	const now = today();
-	const maxPills = 3;
+	const maxPills = 2;
 
 	function getDotColors(appointments: CalendarItem[]): string[] {
 		return [...new Set(appointments.map((item) => getItemColor(item).background))];
@@ -34,6 +36,7 @@
 
 <div
 	class="grid-month pg-panel"
+	class:with-pills={showPills}
 	data-color="neutral"
 	style:--weeks={days.length / 7}
 >
@@ -109,7 +112,7 @@
 					</span>
 				{/each}
 				{#if appointments.length > maxPills}
-					<span class="ds-tag pill more">+{appointments.length - maxPills} fler</span>
+					<span class="ds-tag more">+{appointments.length - maxPills} fler</span>
 				{/if}
 			</span>
 		</button>
@@ -170,7 +173,7 @@
 
 	.day[aria-current="date"] .day-number {
 		background: var(--ds-color-neutral-base-default);
-		color: var(--ds-color-neutral-base-contrast-default)
+		color: var(--ds-color-neutral-base-contrast-default);
 	}
 
 	@media (width < 57.5rem) {
@@ -268,22 +271,41 @@
 
 		.pills {
 			display: flex;
+			flex: 1;
 			flex-direction: column;
+			flex-wrap: wrap;
+			align-content: flex-start;
 			gap: 0.3rem;
+			min-height: 0;
+			overflow: hidden;
 		}
 
 		.pill {
 			--dsc-tag-border-radius: var(--ds-border-radius-lg);
 			--dsc-tag-min-height: 0;
 			display: block;
-			width: auto;
 			text-align: start;
 			box-shadow: var(--ds-shadow-xs);
+			width: 100%;
 		}
 
 		.more {
 			--dsc-tag-background: transparent;
 			--dsc-tag-color: var(--ds-color-text-subtle);
+			width: 100%;
+		}
+
+		/* Narrow desktop: the cells are too small for pills, so dots as on mobile, under the day number.
+		   The day card under the grid lists the selected day's appointments */
+		.grid-month:not(.with-pills) .pills {
+			display: none;
+		}
+
+		.grid-month:not(.with-pills) .dots {
+			display: flex;
+			justify-content: center;
+			align-self: flex-start;
+			width: 1.9rem;
 		}
 	}
 </style>

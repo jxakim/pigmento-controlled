@@ -246,7 +246,7 @@
 		}
 	}
 
-	@media (height < 45rem) {
+	@media (height < 40rem) {
 		.day-panel {
 			--dsc-card-padding: 1rem 1rem;
 			height: 9rem;
@@ -258,6 +258,13 @@
 		.day-panel {
 			height: auto;
 		}
+
+		.day-panel:not(.wide) .appointments {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+			grid-auto-rows: max-content;
+			overflow: hidden;
+    }
 	}
 
 	.wide {

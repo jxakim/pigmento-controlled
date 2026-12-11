@@ -37,8 +37,7 @@
 <style>
 	.legend {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1rem;
+		gap: 1rem;
 		color: var(--ds-color-text-default);
 		font-size: 0.875rem;
 	}
@@ -47,25 +46,17 @@
 		display: flex;
 		align-items: center;
 		gap: 0.375rem;
+		min-width: 0;
 	}
 
 	.count {
+		flex: none;
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* One line: the labels shorten before it wraps */
 	@media (width < 57.5rem) {
 		.legend {
-			flex-wrap: nowrap;
 			gap: 0.75rem;
-		}
-
-		li {
-			min-width: 0;
-		}
-
-		.count {
-			flex: none;
 		}
 	}
 </style>
