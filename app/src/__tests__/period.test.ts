@@ -5,6 +5,7 @@ import {
 	formatDay,
 	formatMonthWeeks,
 	formatTitle,
+	formatWeeks,
 	getKey,
 	getParent,
 	getRange,
@@ -102,9 +103,9 @@ describe("formatTitle", () => {
 	it.each([
 		[period("year", "2026-12-01"), "2026"],
 		[period("month", "2026-11-05"), "November 2026"],
-		[period("week", "2026-11-23"), "Uke 48 · 23.–29. november 2026"],
-		[period("week", "2026-11-30"), "Uke 49 · 30. november – 6. desember 2026"],
-		[period("week", "2026-12-28"), "Uke 53 · 28. desember 2026 – 3. januar 2027"],
+		[period("week", "2026-11-23"), "23.–29. november 2026"],
+		[period("week", "2026-11-30"), "30. november – 6. desember 2026"],
+		[period("week", "2026-12-28"), "28. desember 2026 – 3. januar 2027"],
 		[period("day", "2026-12-01"), "Tirsdag 1. desember 2026"],
 	])("%o → %s", (p, title) => {
 		expect(formatTitle(p)).toBe(title);
@@ -128,6 +129,18 @@ describe("formatMonthWeeks", () => {
 		["a month ending in next year's week 1", "2025-12-17", "Uke 49–1"],
 	])("%s", (_, date, weeks) => {
 		expect(formatMonthWeeks(parseIsoDate(date))).toBe(weeks);
+	});
+});
+
+describe("formatWeeks", () => {
+	it.each([
+		[period("year", "2026-12-01"), undefined],
+		[period("month", "2026-12-17"), "Uke 49–53"],
+		[period("week", "2026-12-28"), "Uke 53"],
+		[period("day", "2027-01-03"), "Uke 53"],
+		[period("day", "2027-01-04"), "Uke 1"],
+	])("%o → %s", (p, weeks) => {
+		expect(formatWeeks(p)).toBe(weeks);
 	});
 });
 

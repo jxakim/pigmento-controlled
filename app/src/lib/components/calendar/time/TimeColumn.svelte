@@ -132,13 +132,15 @@
 		cursor: pointer;
 	}
 
+	/* The same as a day in the month grid: tinted on hover, a border around the selected day */
 	.selected {
-		background-color: var(--ds-color-background-tinted);
+		outline: 1px solid var(--ds-color-base-default);
+		outline-offset: -1px;
 	}
 
 	@media (hover: hover) and (pointer: fine) {
 		.selectable:hover {
-			background-color: var(--ds-color-background-tinted);
+			background-color: var(--ds-color-surface-tinted);
 		}
 	}
 </style>

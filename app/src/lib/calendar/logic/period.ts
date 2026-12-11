@@ -163,8 +163,9 @@ export function formatTitle(period: Period): string {
 			return capitalize(`${monthNames[date.getMonth()]} ${year}`);
 
 		case "week": {
+			// The week number is in the line above the title (formatWeeks)
 			const range = getRange(period);
-			return `Uke ${getIsoWeekNumber(date)} · ${formatSpan(range.start, lastDay(range))}`;
+			return formatSpan(range.start, lastDay(range));
 		}
 
 		case "day":
@@ -181,6 +182,19 @@ export function formatMonthWeeks(date: Date): string {
 	const last = getIsoWeekNumber(new Date(year, month + 1, 0));
 
 	return `Uke ${first}–${last}`;
+}
+
+// The line above the title: the month grid's weeks, or the one week a week or day is in. Nothing for a year
+export function formatWeeks({ level, date }: Period): string | undefined {
+	switch (level) {
+		case "year":
+			return undefined;
+		case "month":
+			return formatMonthWeeks(date);
+		case "week":
+		case "day":
+			return `Uke ${getIsoWeekNumber(date)}`;
+	}
 }
 
 export function formatCompact(period: Period): string {

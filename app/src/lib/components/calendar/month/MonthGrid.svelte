@@ -1,6 +1,13 @@
 <script lang="ts">
 	import { getItemColor } from "#lib/calendar/colors.ts";
-	import { formatIsoDate, getIsoWeekNumber, getMonthGridDays, isSameDay, today } from "#lib/calendar/logic/dates.ts";
+	import {
+		formatIsoDate,
+		getIsoWeekNumber,
+		getMonthGridDays,
+		isSameDay,
+		today,
+		weekdayNames,
+	} from "#lib/calendar/logic/dates.ts";
 	import { type CalendarItem, formatTimeStart } from "#lib/calendar/logic/items.ts";
 	import { formatTitle } from "#lib/calendar/logic/period.ts";
 
@@ -44,7 +51,7 @@
 		class="corner"
 		aria-hidden="true"
 	></span>
-	{#each weekdays as weekday}
+	{#each weekdayNames as weekday}
 		<span
 			class="weekday pg-subtle"
 			aria-hidden="true"
@@ -217,24 +224,23 @@
 	}
 
 	@media (width >= 57.5rem) {
-		/* The lines are the grid's own colour showing through the 1px gaps. The cells take the page's
-		   colour, so the grid looks like lines drawn straight on the page */
+		/* The lines are the grid's own colour showing through the 1px gaps. The cells take the panel's
+		   colour, the same white box as the week and day views */
 		.grid-month {
 			gap: 1px;
 			background: var(--pg-panel-border);
 			overflow: clip;
-			box-shadow: none;
 		}
 
 		.weekday {
 			padding: 0.75rem 1rem;
 			text-align: start;
-			background: var(--pg-page-tinted);
+			background: var(--pg-panel-background);
 		}
 
 		.corner,
 		.week {
-			background: var(--pg-page-tinted);
+			background: var(--pg-panel-background);
 		}
 
 		.week {
@@ -244,7 +250,7 @@
 		.day {
 			--dsc-button-padding: 0.5rem;
 			--dsc-button-border-radius: 0;
-			--dsc-button-background: var(--pg-page-tinted);
+			--dsc-button-background: var(--pg-panel-background);
 			--dsc-button-background--active: var(--dsc-button-background--hover);
 			position: relative;
 			align-items: stretch;

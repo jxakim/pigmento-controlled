@@ -41,6 +41,7 @@
 	<div
 		class="time-grid pg-panel"
 		class:has-header={hasHeader}
+		data-color="neutral"
 		style:--days={days.length}
 		style:--hours={hours.end - hours.start}
 		style:--default-hours={defaultHours.end - defaultHours.start}
@@ -100,24 +101,33 @@
 			overflow-y: visible;
 		}
 
+		/* Hover, today and the selected day look the same as the cells in the month grid */
 		.day-header {
 			--dsc-button-color: var(--ds-color-neutral-text-default);
+			--dsc-button-background--hover: var(--ds-color-surface-tinted);
+			--dsc-button-background--active: var(--dsc-button-background--hover);
 			gap: 0.375rem;
 			width: auto;
+		}
+
+		.day-header[aria-pressed="true"] {
+			--dsc-button-border-color: var(--ds-color-base-default);
 		}
 
 		.day-number {
 			display: grid;
 			place-items: center;
-			width: 1.75rem;
-			height: 1.75rem;
+			width: 1.9rem;
+			height: 1.9rem;
 			border-radius: 50%;
+			font-size: 0.875rem;
+			line-height: 1;
 			font-variant-numeric: tabular-nums;
 		}
 
 		.day-header[aria-current="date"] .day-number {
-			background: var(--ds-color-brand1-base-default);
-			color: var(--ds-color-brand1-base-contrast-default);
+			background: var(--ds-color-neutral-base-default);
+			color: var(--ds-color-neutral-base-contrast-default);
 		}
 
 		.has-header {

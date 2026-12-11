@@ -3,8 +3,8 @@
 	import { isSameDay, today } from "#lib/calendar/logic/dates.ts";
 	import {
 		formatCompact,
-		formatMonthWeeks,
 		formatTitle,
+		formatWeeks,
 		type Level,
 		levels,
 		move,
@@ -59,6 +59,8 @@
 	const levelNames: Record<Level, string> = { year: "År", month: "Måned", week: "Uke", day: "Dag" };
 	const unit = $derived(levelNames[period.level].toLowerCase());
 
+	const weeks = $derived(formatWeeks(period));
+
 	const isToday = $derived(isSameDay(period.date, today()));
 
 	function showToday() {
@@ -94,12 +96,14 @@
 		{/if}
 
 		<div class="toolbar-title-wrapper">
-			<p
-				class="weeks ds-paragraph pg-subtle"
-				data-size="sm"
-			>
-				{formatMonthWeeks(period.date)}
-			</p>
+			{#if weeks}
+				<p
+					class="weeks ds-paragraph pg-subtle"
+					data-size="sm"
+				>
+					{weeks}
+				</p>
+			{/if}
 
 			<h1
 				class="toolbar-title ds-heading pg-truncate"
@@ -335,6 +339,11 @@
 		.toolbar:global(.measuring) {
 			flex-wrap: nowrap;
 			width: max-content;
+		}
+
+		/* Not counted: the legend shortens its labels to fit, so only the title and actions decide the layout */
+		.toolbar:global(.measuring) .toolbar-below-title {
+			display: none;
 		}
 	}
 </style>

@@ -26,6 +26,7 @@
 	const hours = $derived(getVisibleHours(items, range));
 	const dayItems = $derived(itemsByDay.get(formatIsoDate(period.date)) ?? []);
 	const showLegend = $derived(period.level === "month" || period.level === "day" || period.level === "week");
+	const hasSidePanel = $derived(period.level === "month" || period.level === "day");
 
 	let previous = $state<Period>();
 
@@ -35,11 +36,13 @@
 		}
 	});
 
-	// Wide layout: the day card or work hours in a column to the right of the grid, with the toolbar on one row
-	// above the grid. Chosen when that row fits next to the column, instead of at a fixed screen width, so
-	// the toolbar's actions and the column always move down together (titles differ a lot in length)
+	// Wide layout: the toolbar on one row over the full width, and the day card or work hours in a column to
+	// the right of the view. Chosen when the toolbar fits on one row and the view still gets enough room next
+	// to the column, instead of at a fixed screen width (titles differ a lot in length)
 	const sidePanelRem = 30;
 	const columnGapRem = 1.5;
+	/** The narrowest the month grid or time grid may get next to the column */
+	const minViewRem = 32;
 
 	const desktop = new MediaQuery("width >= 57.5rem");
 	let bodyWidth = $state(0);
@@ -48,7 +51,8 @@
 	const wide = $derived.by(() => {
 		if (!desktop.current || toolbarOneRowWidth === 0) return false;
 		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-		return bodyWidth - (sidePanelRem + columnGapRem) * rem >= toolbarOneRowWidth;
+		const viewFits = !hasSidePanel || bodyWidth >= (minViewRem + columnGapRem + sidePanelRem) * rem;
+		return bodyWidth >= toolbarOneRowWidth && viewFits;
 	});
 
 	function show(next: Period) {
@@ -74,7 +78,8 @@
 <div
 	class="calendar"
 	class:wide
-	class:side-panel={showLegend}
+	class:month={period.level === "month"}
+	class:side-panel={hasSidePanel}
 	style:--side-panel-width="{sidePanelRem}rem"
 	style:--column-gap="{columnGapRem}rem"
 >
@@ -193,10 +198,9 @@
 	@media (width >= 57.5rem) {
 		.calendar {
 			padding: 2rem 2rem 1rem;
-			background: var(--pg-page-tinted);
 		}
 
-		.side-panel .body {
+		.month .body {
 			display: grid;
 			grid-template-rows: minmax(0, 1fr) 12rem;
 		}
