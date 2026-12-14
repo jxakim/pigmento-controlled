@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	type CalendarItem,
+	describeItems,
 	formatDuration,
 	formatTimeRange,
 	formatTimeStart,
@@ -79,6 +80,18 @@ describe("itemsInRange", () => {
 	it("returns nothing for an empty range", () => {
 		const empty = { start: new Date(2026, 10, 6), end: new Date(2026, 10, 6) };
 		expect(itemsInRange([item("2026-11-05T22:00", "2026-11-06T02:00")], empty)).toEqual([]);
+	});
+});
+
+describe("describeItems", () => {
+	const at = (id: string) => item("2026-11-05T10:00", "2026-11-05T11:00", id);
+
+	it.each([
+		[[], undefined],
+		[[at("Per Berg")], "1 oppføring: Per Berg"],
+		[[at("Per Berg"), at("Kari Nord")], "2 oppføringer: Per Berg, Kari Nord"],
+	])("%#: %s", (items, description) => {
+		expect(describeItems(items)).toBe(description);
 	});
 });
 

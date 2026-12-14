@@ -5,11 +5,11 @@
 		getIsoWeekNumber,
 		getMonthGridDays,
 		isSameDay,
-		today,
 		weekdayNames,
 	} from "#lib/calendar/logic/dates.ts";
-	import { type CalendarItem, formatTimeStart } from "#lib/calendar/logic/items.ts";
+	import { type CalendarItem, describeItems, formatTimeStart } from "#lib/calendar/logic/items.ts";
 	import { formatDayLabel } from "#lib/calendar/logic/period.ts";
+	import { clock } from "#lib/clock.svelte.ts";
 	import DayBars from "#lib/components/calendar/DayBars.svelte";
 
 	type Props = {
@@ -23,15 +23,12 @@
 	const { date, itemsByDay, showPills = false, onselect }: Props = $props();
 
 	const days = $derived(getMonthGridDays(date.getFullYear(), date.getMonth()));
-	const now = today();
+	const now = $derived(clock.now);
 	const maxPills = 2;
 
 	// The aria-label replaces the button's content, so the pill texts have to be in it too
 	function describeDay(day: Date, items: CalendarItem[]): string {
-		const count = `${items.length} ${items.length === 1 ? "oppføring" : "oppføringer"}`;
-		const names = items.map((item) => item.label).join(", ");
-
-		return formatDayLabel(day, isSameDay(day, date), items.length > 0 ? `${count}: ${names}` : undefined);
+		return formatDayLabel(day, isSameDay(day, date), describeItems(items));
 	}
 </script>
 

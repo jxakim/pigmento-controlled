@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { type AppointmentTypeId, appointmentTypes } from "#lib/calendar/appointmentTypes.ts";
 	import { getItemColor } from "#lib/calendar/colors.ts";
-	import { formatIsoDate, isSameDay, today, weekdayNames } from "#lib/calendar/logic/dates.ts";
-	import { type CalendarItem, formatTimeRange } from "#lib/calendar/logic/items.ts";
+	import { formatIsoDate, isSameDay, weekdayNames } from "#lib/calendar/logic/dates.ts";
+	import { type CalendarItem, describeItems, formatTimeRange } from "#lib/calendar/logic/items.ts";
 	import { formatCompact, formatDayLabel } from "#lib/calendar/logic/period.ts";
+	import { clock } from "#lib/clock.svelte.ts";
 	import DayBars from "#lib/components/calendar/DayBars.svelte";
 
 	type Props = {
@@ -15,7 +16,7 @@
 
 	const { days, itemsByDay, selected, onselect }: Props = $props();
 
-	const now = today();
+	const now = $derived(clock.now);
 
 	const rows = $derived(
 		days.map((day) => ({
@@ -41,7 +42,7 @@
 				type="button"
 				class="ds-button pg-day-button strip-day"
 				data-variant="tertiary"
-				aria-label={formatDayLabel(day, isSameDay(selected, day))}
+				aria-label={formatDayLabel(day, isSameDay(selected, day), describeItems(appointments))}
 				aria-current={isSameDay(day, now) ? "date" : undefined}
 				aria-pressed={isSameDay(selected, day)}
 				onclick={() => onselect(day)}

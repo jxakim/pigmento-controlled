@@ -62,6 +62,13 @@ export function formatDuration(segment: CalendarItem): string {
 	return `${hours.toLocaleString("nb-NO", { maximumFractionDigits: 1 })} t`;
 }
 
+export function describeItems(items: CalendarItem[]): string | undefined {
+	if (items.length === 0) return undefined;
+
+	const count = `${items.length} ${items.length === 1 ? "oppføring" : "oppføringer"}`;
+	return `${count}: ${items.map((item) => item.label).join(", ")}`;
+}
+
 export function formatTimeRange(segment: CalendarItem): string {
 	if (segment.allDay) return "Hele dagen";
 

@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { formatIsoDate, isSameDay, weekdayNames } from "#lib/calendar/logic/dates.ts";
-	import type { CalendarItem } from "#lib/calendar/logic/items.ts";
+	import { type CalendarItem, describeItems } from "#lib/calendar/logic/items.ts";
 	import { formatDayLabel } from "#lib/calendar/logic/period.ts";
 	import { defaultHours, type Hours } from "#lib/calendar/logic/timeGrid.ts";
+	import { clock } from "#lib/clock.svelte.ts";
 	import DayBars from "#lib/components/calendar/DayBars.svelte";
 	import TimeAxis from "#lib/components/calendar/time/TimeAxis.svelte";
 	import TimeColumn from "#lib/components/calendar/time/TimeColumn.svelte";
@@ -21,15 +22,7 @@
 
 	const hasHeader = $derived(days.length > 1);
 
-	let now = $state(new Date());
-
-	$effect(() => {
-		const timer = setInterval(() => {
-			now = new Date();
-		}, 60_000);
-
-		return () => clearInterval(timer);
-	});
+	const now = $derived(clock.now);
 
 	function getNowMinutes(day: Date): number | undefined {
 		return isSameDay(day, now) ? now.getHours() * 60 + now.getMinutes() : undefined;
@@ -84,7 +77,7 @@
 				{hours}
 				nowMinutes={getNowMinutes(day)}
 				selected={isSameDay(selected, day)}
-				label={formatDayLabel(day, isSameDay(selected, day))}
+				label={formatDayLabel(day, isSameDay(selected, day), describeItems(getAppointments(day)))}
 				onselect={hasHeader ? () => onselect?.(day) : undefined}
 			/>
 		{/each}
