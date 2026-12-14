@@ -10,11 +10,12 @@
 	} from "#lib/calendar/logic/dates.ts";
 	import { type CalendarItem, formatTimeStart } from "#lib/calendar/logic/items.ts";
 	import { formatTitle } from "#lib/calendar/logic/period.ts";
+	import DayBars from "#lib/components/calendar/DayBars.svelte";
 
 	type Props = {
 		date: Date;
 		itemsByDay: Map<string, CalendarItem[]>;
-		/** Desktop: the appointments as pills in the cells. Otherwise dots, and the day card lists them */
+		/** Desktop: the appointments as pills in the cells. Otherwise bars, and the day card lists them */
 		showPills?: boolean;
 		onselect: (date: Date) => void;
 	};
@@ -24,10 +25,6 @@
 	const days = $derived(getMonthGridDays(date.getFullYear(), date.getMonth()));
 	const now = today();
 	const maxPills = 2;
-
-	function getDotColors(appointments: CalendarItem[]): string[] {
-		return [...new Set(appointments.map((item) => getItemColor(item).background))];
-	}
 
 	// The aria-label replaces the button's content, so the pill texts have to be in it too
 	function describeDay(day: Date, items: CalendarItem[]): string {
@@ -90,16 +87,8 @@
 			>
 				chevron_right
 			</span>
-			<span
-				class="dots"
-				aria-hidden="true"
-			>
-				{#each getDotColors(appointments) as color (color)}
-					<span
-						class="pg-dot"
-						style:--dot-color={color}
-					></span>
-				{/each}
+			<span class="dots">
+				<DayBars {appointments} />
 			</span>
 			<span
 				class="pills"
@@ -188,12 +177,8 @@
 		}
 	}
 
-	/* Always there, also when empty, so every cell has the same height */
 	.dots {
-		--dot-size: 0.375rem;
 		display: flex;
-		gap: 0.125rem;
-		height: var(--dot-size);
 	}
 
 	/* Low screens (e.g. 375 × 667): smaller days, so six rows fit without scrolling */
@@ -298,7 +283,7 @@
 			width: 100%;
 		}
 
-		/* Narrow desktop: the cells are too small for pills, so dots as on mobile, under the day number.
+		/* Narrow desktop: the cells are too small for pills, so bars as on mobile, under the day number.
 		   The day card under the grid lists the selected day's appointments */
 		.grid-month:not(.with-pills) .pills {
 			display: none;
