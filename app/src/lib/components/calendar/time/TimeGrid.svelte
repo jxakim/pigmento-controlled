@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { formatIsoDate, isSameDay, weekdayNames } from "#lib/calendar/logic/dates.ts";
 	import type { CalendarItem } from "#lib/calendar/logic/items.ts";
-	import { formatTitle } from "#lib/calendar/logic/period.ts";
 	import { defaultHours, type Hours } from "#lib/calendar/logic/timeGrid.ts";
 	import TimeAxis from "#lib/components/calendar/time/TimeAxis.svelte";
 	import TimeColumn from "#lib/components/calendar/time/TimeColumn.svelte";
@@ -49,19 +48,10 @@
 		{#if hasHeader}
 			<span class="corner"></span>
 			{#each days as day (formatIsoDate(day))}
-				<button
-					type="button"
-					class="ds-button day-header"
-					data-variant="tertiary"
-					data-size="sm"
-					aria-label={formatTitle({ level: "day", date: day }) + (isSameDay(selected, day) ? ". Trykk igjen for å åpne dagen" : "")}
-					aria-pressed={isSameDay(selected, day)}
-					aria-current={isSameDay(day, now) ? "date" : undefined}
-					onclick={() => onselect?.(day)}
-				>
+				<div class="day-header" aria-current={isSameDay(day, now) ? "date" : undefined}>
 					{weekdayNames[(day.getDay() + 6) % 7]}
 					<span class="day-number">{day.getDate()}</span>
-				</button>
+				</div>
 			{/each}
 		{/if}
 
@@ -92,7 +82,7 @@
 	}
 
 	.time-grid > :global(.time-column + .time-column) {
-		border-inline-start: 1px solid var(--pg-panel-border);
+		border-inline-start: 1px solid var(--pg-grid-line);
 	}
 
 	@media (width >= 57.5rem) {
@@ -101,17 +91,11 @@
 			overflow-y: visible;
 		}
 
-		/* Hover, today and the selected day look the same as the cells in the month grid */
 		.day-header {
-			--dsc-button-color: var(--ds-color-neutral-text-default);
-			--dsc-button-background--hover: var(--ds-color-surface-tinted);
-			--dsc-button-background--active: var(--dsc-button-background--hover);
+			display: flex;
+			align-items: center;
+			justify-content: center;
 			gap: 0.375rem;
-			width: auto;
-		}
-
-		.day-header[aria-pressed="true"] {
-			--dsc-button-border-color: var(--ds-color-base-default);
 		}
 
 		.day-number {
