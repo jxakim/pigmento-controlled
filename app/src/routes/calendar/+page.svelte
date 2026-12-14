@@ -13,6 +13,7 @@
 	import DayCard from "#lib/components/calendar/month/DayCard.svelte";
 	import MonthGrid from "#lib/components/calendar/month/MonthGrid.svelte";
 	import TimeGrid from "#lib/components/calendar/time/TimeGrid.svelte";
+	import WeekList from "#lib/components/calendar/week/WeekList.svelte";
 	import { afterNavigate, goto } from "$app/navigation";
 	import { page } from "$app/state";
 
@@ -136,6 +137,13 @@
 					days={getDaysInRange(range.start, range.end)}
 					{itemsByDay}
 					{hours}
+					selected={period.date}
+					onselect={(date) => navigate({ level: isSameDay(date, period.date) ? "day" : "week", date })}
+				/>
+			{:else if period.level === "week"}
+				<WeekList
+					days={getDaysInRange(range.start, range.end)}
+					{itemsByDay}
 					selected={period.date}
 					onselect={(date) => navigate({ level: isSameDay(date, period.date) ? "day" : "week", date })}
 				/>
