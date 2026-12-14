@@ -55,7 +55,7 @@
 	{#each placed as { item, column, columns } (item.id)}
 		{@const color = getItemColor(item)}
 		<div
-			class="item pg-truncate"
+			class="item"
 			style:top="{top(item)}%"
 			style:height="{height(item)}%"
 			style:left="{(column / columns) * 100}%"
@@ -63,8 +63,10 @@
 			style:background-color={color.background}
 			style:color={color.text}
 		>
-			<strong>{item.label}</strong>
-			{formatTimeRange(item)}
+			<div class="item-content">
+				<strong class="pg-truncate">{item.label}</strong>
+				<span class="pg-truncate">{formatTimeRange(item)}</span>
+			</div>
 		</div>
 	{/each}
 
@@ -119,11 +121,31 @@
 
 	/* The transparent border, with the colour kept inside it, leaves a small gap between items that touch */
 	.item {
-		padding: 0.125rem 0.375rem;
+		container-type: size;
+		overflow: hidden;
+		padding-inline: 0.375rem;
 		border: 1px solid transparent;
 		border-radius: var(--ds-border-radius-md);
 		background-clip: padding-box;
 		font-size: 0.75rem;
+	}
+
+	/* Short items: label and time on one line, centred in the item's height */
+	.item-content {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		height: 100%;
+	}
+
+	/* Tall enough for two lines: the time goes under the label, from the top */
+	@container (height >= 2.25rem) {
+		.item-content {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0;
+			padding-block: 0.125rem;
+		}
 	}
 
 	.selectable {
