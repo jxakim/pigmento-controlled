@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
+	import { MediaQuery } from "svelte/reactivity";
 	import { isSameDay, today } from "#lib/calendar/logic/dates.ts";
 	import {
 		formatCompact,
@@ -62,6 +63,11 @@
 	const weeks = $derived(formatWeeks(period));
 
 	const isToday = $derived(isSameDay(period.date, today()));
+
+	// Desktop: the arrows get a border like "I dag". A variant is an attribute, so CSS alone can't switch it
+	const desktop = new MediaQuery("width >= 57.5rem");
+	const arrowVariant = $derived(desktop.current ? "secondary" : "tertiary");
+	const arrowColor = $derived(desktop.current ? "neutral" : undefined);
 
 	function showToday() {
 		if (isToday) return;
@@ -128,19 +134,9 @@
 		>
 			<button
 				type="button"
-				class="ds-button today"
-				data-variant="secondary"
-				data-color="neutral"
-				aria-disabled={isToday}
-				onclick={showToday}
-			>
-				I dag
-			</button>
-
-			<button
-				type="button"
 				class="ds-button"
-				data-variant="tertiary"
+				data-variant={arrowVariant}
+				data-color={arrowColor}
 				data-icon
 				aria-label="Forrige {unit}"
 				onclick={() => onnavigate(move(period, -1))}
@@ -155,8 +151,20 @@
 
 			<button
 				type="button"
+				class="ds-button today"
+				data-variant="secondary"
+				data-color="neutral"
+				aria-disabled={isToday}
+				onclick={showToday}
+			>
+				I dag
+			</button>
+
+			<button
+				type="button"
 				class="ds-button"
-				data-variant="tertiary"
+				data-variant={arrowVariant}
+				data-color={arrowColor}
 				data-icon
 				aria-label="Neste {unit}"
 				onclick={() => onnavigate(move(period, 1))}
@@ -260,14 +268,28 @@
 		--dsc-button-color: var(--ds-color-neutral-text-default);
 	}
 
-	.today {
-		margin-inline-end: 0.5rem;
+	.toolbar-steps .ds-button {
+		--dsc-button-border-color: var(--ds-color-neutral-background-tinted);
+		--dsc-button-color: var(--ds-color-neutral-text-default);
 	}
 
-	/* Mobile doesnt have much room next to the title */
+	.today[aria-disabled="true"] {
+		--dsc-button-color: var(--ds-color-neutral-text-subtle);
+		opacity: 1;
+	}
+
 	@media (width < 57.5rem) {
 		.weeks {
 			display: none;
+		}
+
+		.toolbar-steps {
+			gap: 0.25rem;
+		}
+
+		.today {
+			order: -1;
+			margin-inline-end: 0.25rem;
 		}
 
 		.toolbar-title {
@@ -279,6 +301,10 @@
 		/* Narrow desktop: the mobile grid, but with more room between the title and the arrows */
 		.toolbar {
 			column-gap: 1.5rem;
+		}
+
+		.toolbar-steps {
+			gap: 0.375rem;
 		}
 
 		/* "I dag" on the legend's line. Lined up by the text, not the box: the buttons are taller than a
