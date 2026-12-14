@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { type AppointmentTypeId, appointmentTypes } from "#lib/calendar/appointmentTypes.ts";
 	import { getItemColor } from "#lib/calendar/colors.ts";
 	import { formatIsoDate, isSameDay, today, weekdayNames } from "#lib/calendar/logic/dates.ts";
 	import { type CalendarItem, formatTimeRange } from "#lib/calendar/logic/items.ts";
 	import { formatCompact, formatTitle } from "#lib/calendar/logic/period.ts";
-	import { shareLines } from "#lib/calendar/logic/weekList.ts";
+	import DayBars from "#lib/components/calendar/DayBars.svelte";
 
 	type Props = {
 		days: Date[];
@@ -16,42 +17,18 @@
 	const { days, itemsByDay, selected, onselect }: Props = $props();
 
 	const now = today();
-	const lineRem = 1.5;
-	let listHeight = $state(0);
 
 	const rows = $derived(
-		days.map((day) => {
-			const items = itemsByDay.get(formatIsoDate(day)) ?? [];
-			return {
-				day,
-				available: items.some((item) => item.layer === "workHours"),
-				appointments: items.filter((item) => item.layer === "appointments"),
-			};
-		}),
+		days.map((day) => ({
+			day,
+			appointments: (itemsByDay.get(formatIsoDate(day)) ?? []).filter((item) => item.layer === "appointments"),
+		})),
 	);
 
-	// No scrolling: every line in the list is the same height, so the room is counted in lines. One per
-	// day for its header, the rest shared among the appointments
-	const lines = $derived.by(() => {
-		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-		const budget = Math.floor(listHeight / (lineRem * rem)) - days.length;
-		return shareLines(
-			rows.map((row) => row.appointments.length),
-			budget,
-		);
-	});
-
-	function countAppointments(count: number): string {
-		return `${count} ${count === 1 ? "avtale" : "avtaler"}`;
-	}
-
-	// The count goes in the header when the day got no lines at all
-	function describeDay(available: boolean, count: number, lineCount: number): string {
-		const parts = [];
-		if (!available) parts.push("Ikke tilgjengelig");
-		else if (count === 0) parts.push("Ingen avtaler");
-		if (count > 0 && lineCount === 0) parts.push(countAppointments(count));
-		return parts.join(" · ");
+	// Without a client the label already is the type, so it isn't repeated
+	function getTypeLabel(item: CalendarItem): string | undefined {
+		const type = appointmentTypes[item.kind as AppointmentTypeId]?.label;
+		return type === item.label ? undefined : type;
 	}
 </script>
 
@@ -60,7 +37,7 @@
 	data-color="neutral"
 >
 	<div class="strip">
-		{#each days as day, index (formatIsoDate(day))}
+		{#each rows as { day, appointments }, index (formatIsoDate(day))}
 			<button
 				type="button"
 				class="ds-button strip-day"
@@ -73,46 +50,45 @@
 			>
 				<span class="letter pg-subtle">{weekdayNames[index].charAt(0)}</span>
 				<span class="day-number">{day.getDate()}</span>
+				<DayBars {appointments} />
 			</button>
 		{/each}
 	</div>
 
-	<ol
-		class="days ds-list--unstyled"
-		style:--line="{lineRem}rem"
-		bind:clientHeight={listHeight}
+	<hr
+		class="ds-divider"
+		aria-hidden="true"
 	>
-		{#each rows as { day, available, appointments }, index (formatIsoDate(day))}
-			{@const lineCount = lines[index]}
-			{@const shown = lineCount < appointments.length ? Math.max(lineCount - 1, 0) : appointments.length}
+
+	<ol class="days ds-list--unstyled">
+		{#each rows as { day, appointments } (formatIsoDate(day))}
 			<li class="day">
 				<div class="day-header">
-					<span class="day-title">{formatCompact({ level: "day", date: day })}</span>
-					<span class="status pg-subtle pg-truncate">
-						{describeDay(available, appointments.length, lineCount)}
-					</span>
+					<span class="day-title pg-subtle">{formatCompact({ level: "day", date: day })}</span>
+					{#if appointments.length === 0}
+						<span class="status pg-subtle pg-truncate">Ingen avtaler</span>
+					{/if}
 				</div>
 
-				{#if lineCount > 0}
-					<ul class="ds-list--unstyled">
-						{#each appointments.slice(0, shown) as item (item.id)}
+				{#if appointments.length > 0}
+					<ul class="appointments ds-list--unstyled">
+						{#each appointments as item (item.id)}
 							{@const color = getItemColor(item)}
-							<li class="appointment">
+							{@const type = getTypeLabel(item)}
+							<li>
 								<span
-									class="pill pg-truncate"
+									class="card"
 									style:background-color={color.background}
 									style:color={color.text}
 								>
-									<strong>{item.label}</strong>
-									{formatTimeRange(item)}
+									<span class="time">{formatTimeRange(item)}</span>
+									<strong class="label pg-truncate">{item.label}</strong>
+									{#if type}
+										<span class="type pg-truncate">{type}</span>
+									{/if}
 								</span>
 							</li>
 						{/each}
-						{#if shown < appointments.length}
-							<li class="more pg-subtle">
-								{shown === 0 ? countAppointments(appointments.length) : `+${appointments.length - shown} fler`}
-							</li>
-						{/if}
 					</ul>
 				{/if}
 			</li>
@@ -171,56 +147,70 @@
 		border: 2px solid var(--ds-color-neutral-border-default);
 	}
 
-	/* Every line is exactly --line high, and the line between days takes no room, so the lines counted in
-	   the script are the lines on screen */
+	.ds-divider {
+		flex: none;
+		margin: 0;
+	}
+	
 	.days {
 		flex: 1;
 		min-height: 0;
-		overflow: hidden;
+		overflow-y: auto;
+		padding-inline-end: 0.75rem;
+		scrollbar-gutter: stable;
 	}
 
-	.day + .day {
-		box-shadow: inset 0 1px var(--pg-grid-line);
+	.day {
+		padding-block: 0.25rem;
 	}
 
 	.day-header {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		height: var(--line);
-		font-size: 0.875rem;
+		gap: 0.75rem;
+		height: 1.75rem;
 	}
 
+	/* The same as the day card's heading on mobile */
 	.day-title {
 		flex: none;
+		font-size: 0.75rem;
 		font-weight: 500;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 	}
 
 	.status {
-		font-size: 0.75rem;
+		font-size: 0.875rem;
 	}
 
-	.appointment,
-	.more {
-		height: var(--line);
-		font-size: 0.75rem;
+	.appointments {
+		display: flex;
+		flex-direction: column;
+		gap: 0.375rem;
 	}
 
-	/* The space above and below leaves a small gap between appointments */
-	.appointment {
-		padding-block: 2px;
-	}
-
-	.pill {
-		display: block;
-		height: 100%;
-		padding-inline: 0.5rem;
+	.card {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		height: 2.375rem;
+		padding-inline: 0.875rem;
 		border-radius: var(--ds-border-radius-md);
-		line-height: calc(var(--line) - 4px);
+		font-size: 0.875rem;
 	}
 
-	.more {
-		padding-inline: 0.5rem;
-		line-height: var(--line);
+	.time {
+		flex: none;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.label {
+		flex: 1;
+	}
+
+	.type {
+		max-width: 40%;
+		font-size: 0.8125rem;
 	}
 </style>

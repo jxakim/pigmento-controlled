@@ -2,6 +2,7 @@
 	import { formatIsoDate, isSameDay, weekdayNames } from "#lib/calendar/logic/dates.ts";
 	import type { CalendarItem } from "#lib/calendar/logic/items.ts";
 	import { defaultHours, type Hours } from "#lib/calendar/logic/timeGrid.ts";
+	import DayBars from "#lib/components/calendar/DayBars.svelte";
 	import TimeAxis from "#lib/components/calendar/time/TimeAxis.svelte";
 	import TimeColumn from "#lib/components/calendar/time/TimeColumn.svelte";
 
@@ -34,9 +35,12 @@
 		return isSameDay(day, now) ? now.getHours() * 60 + now.getMinutes() : undefined;
 	}
 
+	function getAppointments(day: Date): CalendarItem[] {
+		return (itemsByDay.get(formatIsoDate(day)) ?? []).filter((item) => item.layer === "appointments");
+	}
+
 	function describeAppointments(day: Date): string {
-		const items = itemsByDay.get(formatIsoDate(day)) ?? [];
-		const count = items.filter((item) => item.layer === "appointments").length;
+		const count = getAppointments(day).length;
 
 		if (count === 0) return "Ledig";
 		return `${count} ${count === 1 ? "avtale" : "avtaler"}`;
@@ -56,7 +60,10 @@
 		{#if hasHeader}
 			<span class="corner"></span>
 			{#each days as day (formatIsoDate(day))}
-				<div class="day-header" aria-current={isSameDay(day, now) ? "date" : undefined}>
+				<div
+					class="day-header"
+					aria-current={isSameDay(day, now) ? "date" : undefined}
+				>
 					<span class="weekday pg-subtle">{weekdayNames[(day.getDay() + 6) % 7]}</span>
 					<span
 						class="day-number"
@@ -64,6 +71,7 @@
 					>
 						{day.getDate()}
 					</span>
+					<DayBars appointments={getAppointments(day)} />
 					<span class="summary pg-subtle pg-truncate">{describeAppointments(day)}</span>
 				</div>
 			{/each}

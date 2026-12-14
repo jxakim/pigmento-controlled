@@ -148,9 +148,8 @@ describe("formatCompact", () => {
 	it.each([
 		[period("year", "2026-12-01"), "2026"],
 		[period("month", "2026-11-05"), "Nov 2026"],
-		[period("week", "2026-11-23"), "Uke 48 · 23.–29. nov"],
-		[period("week", "2026-11-30"), "Uke 49 · 30. nov–6. des"],
-		[period("week", "2026-12-28"), "Uke 53 · 28. des–3. jan"],
+		[period("week", "2026-11-23"), "Uke 48"],
+		[period("week", "2026-12-28"), "Uke 53"],
 		[period("day", "2026-12-01"), "Tir 1. des"],
 	])("%o → %s", (p, title) => {
 		expect(formatCompact(p)).toBe(title);

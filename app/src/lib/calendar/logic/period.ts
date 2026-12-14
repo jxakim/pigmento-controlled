@@ -133,15 +133,6 @@ function formatSpan(first: Date, last: Date): string {
 	return `${first.getDate()}.–${dayMonth(last)} ${last.getFullYear()}`;
 }
 
-function formatCompactSpan(first: Date, last: Date): string {
-	const dayMonth = (date: Date) => `${date.getDate()}. ${monthNames[date.getMonth()].slice(0, 3)}`;
-
-	if (first.getMonth() !== last.getMonth()) {
-		return `${dayMonth(first)}–${dayMonth(last)}`;
-	}
-	return `${first.getDate()}.–${dayMonth(last)}`;
-}
-
 function lastDay({ end }: Range): Date {
 	return new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1);
 }
@@ -208,10 +199,8 @@ export function formatCompact(period: Period): string {
 		case "month":
 			return capitalize(`${monthNames[date.getMonth()].slice(0, 3)} ${year}`);
 
-		case "week": {
-			const range = getRange(period);
-			return `Uke ${getIsoWeekNumber(date)} · ${formatCompactSpan(range.start, lastDay(range))}`;
-		}
+		case "week":
+			return `Uke ${getIsoWeekNumber(date)}`;
 
 		case "day":
 			return capitalize(
