@@ -55,7 +55,7 @@
 	{#each placed as { item, column, columns } (item.id)}
 		{@const color = getItemColor(item)}
 		<div
-			class="item"
+			class="item pg-truncate"
 			style:top="{top(item)}%"
 			style:height="{height(item)}%"
 			style:left="{(column / columns) * 100}%"
@@ -119,7 +119,6 @@
 
 	/* The transparent border, with the colour kept inside it, leaves a small gap between items that touch */
 	.item {
-		overflow: hidden;
 		padding: 0.125rem 0.375rem;
 		border: 1px solid transparent;
 		border-radius: var(--ds-border-radius-md);
