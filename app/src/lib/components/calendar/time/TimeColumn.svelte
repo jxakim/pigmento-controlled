@@ -42,7 +42,6 @@
 	style:--hours={hours.end - hours.start}
 	style:--band-color={layerColors.workHours.background}
 	onclick={onselect}
-	data-color="brand1"
 >
 	{#each bands as band (band.id)}
 		<div
@@ -104,7 +103,7 @@
 		height: 100%;
 		background: repeating-linear-gradient(
 			to bottom,
-			var(--pg-panel-border) 0 1px,
+			var(--pg-grid-line) 0 1px,
 			transparent 1px calc(100% / var(--hours))
 		);
 	}

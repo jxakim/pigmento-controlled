@@ -39,7 +39,7 @@
 	// Wide layout: the toolbar on one row over the full width, and the day card or work hours in a column to
 	// the right of the view. Chosen when the toolbar fits on one row and the view still gets enough room next
 	// to the column, instead of at a fixed screen width (titles differ a lot in length)
-	const sidePanelRem = 30;
+	const sidePanelRem = 24;
 	const columnGapRem = 1.5;
 	/** The narrowest the month grid or time grid may get next to the column */
 	const minViewRem = 32;
