@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
-	import { MediaQuery } from "svelte/reactivity";
 	import { isSameDay, today } from "#lib/calendar/logic/dates.ts";
 	import {
 		formatCompact,
@@ -11,6 +10,7 @@
 		move,
 		type Period,
 	} from "#lib/calendar/logic/period.ts";
+	import { desktop } from "#lib/desktop.svelte.ts";
 
 	type Props = {
 		period: Period;
@@ -64,8 +64,7 @@
 
 	const isToday = $derived(isSameDay(period.date, today()));
 
-	// Desktop: the arrows get a border like "I dag". A variant is an attribute, so CSS alone can't switch it
-	const desktop = new MediaQuery("width >= 57.5rem");
+	// A variant is an attribute, so a media query in the CSS can't switch it
 	const arrowVariant = $derived(desktop.current ? "secondary" : "tertiary");
 	const arrowColor = $derived(desktop.current ? "neutral" : undefined);
 
@@ -229,6 +228,7 @@
 		grid-area: steps;
 		align-items: center;
 	}
+
 	.toolbar-title-wrapper {
 		display: flex;
 		flex: 1;

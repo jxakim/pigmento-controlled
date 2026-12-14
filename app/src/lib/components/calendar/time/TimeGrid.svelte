@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { formatIsoDate, isSameDay, weekdayNames } from "#lib/calendar/logic/dates.ts";
 	import type { CalendarItem } from "#lib/calendar/logic/items.ts";
-	import { formatTitle } from "#lib/calendar/logic/period.ts";
+	import { formatDayLabel } from "#lib/calendar/logic/period.ts";
 	import { defaultHours, type Hours } from "#lib/calendar/logic/timeGrid.ts";
 	import DayBars from "#lib/components/calendar/DayBars.svelte";
 	import TimeAxis from "#lib/components/calendar/time/TimeAxis.svelte";
@@ -12,9 +12,8 @@
 		days: Date[];
 		itemsByDay: Map<string, CalendarItem[]>;
 		hours: Hours;
-		/** The day picked in the week: pressing it again opens it */
+		/** Week only: the day picked in the week */
 		selected?: Date;
-		/** Week view selection */
 		onselect?: (date: Date) => void;
 	};
 
@@ -65,9 +64,9 @@
 					class="day-header"
 					aria-current={isSameDay(day, now) ? "date" : undefined}
 				>
-					<span class="weekday pg-subtle">{weekdayNames[(day.getDay() + 6) % 7]}</span>
+					<span class="pg-overline pg-subtle">{weekdayNames[(day.getDay() + 6) % 7]}</span>
 					<span
-						class="day-number"
+						class="pg-day-number day-number"
 						style:--digits={String(day.getDate()).length}
 					>
 						{day.getDate()}
@@ -85,8 +84,7 @@
 				{hours}
 				nowMinutes={getNowMinutes(day)}
 				selected={isSameDay(selected, day)}
-				label={formatTitle({ level: "day", date: day }) +
-					(isSameDay(selected, day) ? ". Trykk igjen for å åpne dagen" : "")}
+				label={formatDayLabel(day, isSameDay(selected, day))}
 				onselect={hasHeader ? () => onselect?.(day) : undefined}
 			/>
 		{/each}
@@ -125,36 +123,18 @@
 			padding: 0.5rem 0.875rem;
 		}
 
-		.weekday {
-			font-size: 0.75rem;
-			letter-spacing: 0.05em;
-			text-transform: uppercase;
-		}
-
 		/* Pulled left by the space between the circle and the digits, so the digits line up with the text
 		   above and below. Tabular digits are 1ch wide each */
 		.day-number {
-			--size: 2.5rem;
-			display: grid;
-			place-items: center;
-			width: var(--size);
-			height: var(--size);
-			margin-inline-start: calc((var(--size) - var(--digits) * 1ch) / -2);
-			border-radius: 50%;
+			--day-number-size: 2.5rem;
+			margin-inline-start: calc((var(--day-number-size) - var(--digits) * 1ch) / -2);
 			font-size: 1.5rem;
 			font-weight: 700;
-			line-height: 1;
-			font-variant-numeric: tabular-nums;
 		}
 
 		.summary {
 			max-width: 100%;
 			font-size: 0.75rem;
-		}
-
-		.day-header[aria-current="date"] .day-number {
-			background: var(--ds-color-neutral-base-default);
-			color: var(--ds-color-neutral-base-contrast-default);
 		}
 
 		.has-header {

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { MediaQuery } from "svelte/reactivity";
 	import { formatAddress, parseAddress } from "#lib/calendar/logic/address.ts";
 	import { formatIsoDate, getDaysInRange, isSameDay, today } from "#lib/calendar/logic/dates.ts";
 	import { groupByDay } from "#lib/calendar/logic/items.ts";
@@ -14,19 +13,21 @@
 	import MonthGrid from "#lib/components/calendar/month/MonthGrid.svelte";
 	import TimeGrid from "#lib/components/calendar/time/TimeGrid.svelte";
 	import WeekList from "#lib/components/calendar/week/WeekList.svelte";
+	import { desktop } from "#lib/desktop.svelte.ts";
 	import { afterNavigate, goto } from "$app/navigation";
 	import { page } from "$app/state";
 
 	const period: Period = $derived(parseAddress(page.url.searchParams) ?? { level: "month", date: today() });
 
 	const range = $derived(getRange(period));
+	const days = $derived(getDaysInRange(range.start, range.end));
 	const layers = $derived(getVisibleLayers());
 	const items = $derived(layers.flatMap((layer) => layer.getItems(range)));
 	const itemsByDay = $derived(groupByDay(items));
 	const appointments = $derived(items.filter((item) => item.layer === "appointments"));
 	const hours = $derived(getVisibleHours(items, range));
 	const dayItems = $derived(itemsByDay.get(formatIsoDate(period.date)) ?? []);
-	const showLegend = $derived(period.level === "month" || period.level === "day" || period.level === "week");
+	const showLegend = $derived(period.level !== "year");
 	const hasSidePanel = $derived(period.level === "month" || period.level === "day");
 
 	let previous = $state<Period>();
@@ -37,16 +38,14 @@
 		}
 	});
 
-	// Wide layout: the toolbar on one row over the full width, and the day card or work hours in a column to
-	// the right of the view. Chosen when the toolbar fits on one row and the view still gets enough room next
-	// to the column, instead of at a fixed screen width (titles differ a lot in length). The room is checked
-	// in the week view too, which has no column, so every view switches layout at the same width
+	// Wide layout: the toolbar on one row, and the day card or work hours in a column next to the view.
+	// Chosen from the measured widths instead of a fixed screen width, because titles differ a lot in length.
+	// The room for the column is checked in every view, so they all switch layout at the same width
 	const sidePanelRem = 24;
 	const columnGapRem = 1.5;
-	/** The narrowest the month grid or time grid may get next to the column */
+	/** The narrowest the view may get next to the column */
 	const minViewRem = 32;
 
-	const desktop = new MediaQuery("width >= 57.5rem");
 	let bodyWidth = $state(0);
 	let toolbarOneRowWidth = $state(0);
 
@@ -66,6 +65,11 @@
 
 		previous = period;
 		show(next);
+	}
+
+	// The first press selects a day, a second press on the selected day opens it
+	function selectDay(date: Date) {
+		navigate({ level: isSameDay(date, period.date) ? "day" : period.level, date });
 	}
 
 	function goBack() {
@@ -124,7 +128,7 @@
 					date={period.date}
 					{itemsByDay}
 					showPills={wide}
-					onselect={(date) => navigate({ level: isSameDay(date, period.date) ? "day" : "month", date })}
+					onselect={selectDay}
 				/>
 			{:else if period.level === "day"}
 				<TimeGrid
@@ -134,18 +138,18 @@
 				/>
 			{:else if period.level === "week" && desktop.current}
 				<TimeGrid
-					days={getDaysInRange(range.start, range.end)}
+					{days}
 					{itemsByDay}
 					{hours}
 					selected={period.date}
-					onselect={(date) => navigate({ level: isSameDay(date, period.date) ? "day" : "week", date })}
+					onselect={selectDay}
 				/>
 			{:else if period.level === "week"}
 				<WeekList
-					days={getDaysInRange(range.start, range.end)}
+					{days}
 					{itemsByDay}
 					selected={period.date}
-					onselect={(date) => navigate({ level: isSameDay(date, period.date) ? "day" : "week", date })}
+					onselect={selectDay}
 				/>
 			{:else}
 				{period.level}-visning kommer her

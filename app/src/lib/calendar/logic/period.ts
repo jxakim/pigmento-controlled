@@ -175,7 +175,14 @@ export function formatMonthWeeks(date: Date): string {
 	return `Uke ${first}–${last}`;
 }
 
-// The line above the title: the month grid's weeks, or the one week a week or day is in. Nothing for a year
+// The label of a day button. A second press on the selected day opens it
+export function formatDayLabel(date: Date, selected: boolean, details?: string): string {
+	const title = formatTitle({ level: "day", date });
+	const label = details ? `${title}, ${details}` : title;
+	return selected ? `${label}. Trykk igjen for å åpne dagen` : label;
+}
+
+// The line above the title
 export function formatWeeks({ level, date }: Period): string | undefined {
 	switch (level) {
 		case "year":

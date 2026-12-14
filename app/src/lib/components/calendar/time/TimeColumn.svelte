@@ -15,9 +15,8 @@
 		hours: Hours;
 		/** Minutes since midnight, only when this column is today */
 		nowMinutes?: number;
-		/** The day picked in the week */
 		selected?: boolean;
-		/** What the column's button says to a screen reader, when it can be selected */
+		/** The aria-label of the button that selects the day */
 		label?: string;
 		onselect?: () => void;
 	};
@@ -38,8 +37,7 @@
 
 <div
 	class="time-column"
-	class:selected={selected}
-	class:selectable={onselect}
+	class:selected
 	style:--hours={hours.end - hours.start}
 	style:--band-color={layerColors.workHours.background}
 >
@@ -140,7 +138,6 @@
 		font-size: 0.75rem;
 	}
 
-	/* Short items: label and time on one line, centred in the item's height */
 	.item-content {
 		display: flex;
 		align-items: center;
@@ -148,7 +145,7 @@
 		height: 100%;
 	}
 
-	/* Tall enough for two lines: the time goes under the label, from the top */
+	/* Room for two lines */
 	@container (height >= 2.25rem) {
 		.item-content {
 			flex-direction: column;
@@ -173,14 +170,13 @@
 		outline-offset: -2px;
 	}
 
-	/* The same as a day in the month grid: tinted on hover, a border around the selected day */
 	.selected {
 		outline: 1px solid var(--ds-color-base-default);
 		outline-offset: -1px;
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		.selectable:hover {
+		.time-column:has(.select-day:hover) {
 			background-color: var(--ds-color-surface-tinted);
 		}
 	}

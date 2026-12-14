@@ -3,13 +3,12 @@
 	import { getItemColor } from "#lib/calendar/colors.ts";
 	import { formatIsoDate, isSameDay, today, weekdayNames } from "#lib/calendar/logic/dates.ts";
 	import { type CalendarItem, formatTimeRange } from "#lib/calendar/logic/items.ts";
-	import { formatCompact, formatTitle } from "#lib/calendar/logic/period.ts";
+	import { formatCompact, formatDayLabel } from "#lib/calendar/logic/period.ts";
 	import DayBars from "#lib/components/calendar/DayBars.svelte";
 
 	type Props = {
 		days: Date[];
 		itemsByDay: Map<string, CalendarItem[]>;
-		/** The day picked in the week: pressing it again opens it */
 		selected: Date;
 		onselect: (date: Date) => void;
 	};
@@ -40,16 +39,15 @@
 		{#each rows as { day, appointments }, index (formatIsoDate(day))}
 			<button
 				type="button"
-				class="ds-button strip-day"
+				class="ds-button pg-day-button strip-day"
 				data-variant="tertiary"
-				aria-label={formatTitle({ level: "day", date: day }) +
-					(isSameDay(selected, day) ? ". Trykk igjen for å åpne dagen" : "")}
+				aria-label={formatDayLabel(day, isSameDay(selected, day))}
 				aria-current={isSameDay(day, now) ? "date" : undefined}
 				aria-pressed={isSameDay(selected, day)}
 				onclick={() => onselect(day)}
 			>
 				<span class="letter pg-subtle">{weekdayNames[index].charAt(0)}</span>
-				<span class="day-number">{day.getDate()}</span>
+				<span class="pg-day-number">{day.getDate()}</span>
 				<DayBars {appointments} />
 			</button>
 		{/each}
@@ -64,7 +62,7 @@
 		{#each rows as { day, appointments } (formatIsoDate(day))}
 			<li class="day">
 				<div class="day-header">
-					<span class="day-title pg-subtle">{formatCompact({ level: "day", date: day })}</span>
+					<span class="day-title pg-overline pg-subtle">{formatCompact({ level: "day", date: day })}</span>
 					{#if appointments.length === 0}
 						<span class="status pg-subtle pg-truncate">Ingen avtaler</span>
 					{/if}
@@ -110,41 +108,12 @@
 		grid-template-columns: repeat(7, minmax(0, 1fr));
 	}
 
-	/* The same as a day in the month grid */
 	.strip-day {
-		--dsc-button-size: auto;
 		--dsc-button-padding: 0.25rem 0;
-		--dsc-button-color: var(--ds-color-neutral-text-default);
-		--dsc-button-background--hover: var(--ds-color-surface-tinted);
-		--dsc-button-background--active: transparent;
-		flex-direction: column;
-		gap: 0.125rem;
-		width: auto;
-		height: auto;
 	}
 
 	.letter {
 		font-size: 0.75rem;
-	}
-
-	.day-number {
-		display: grid;
-		place-items: center;
-		width: 1.9rem;
-		height: 1.9rem;
-		border-radius: 50%;
-		font-size: 0.875rem;
-		line-height: 1;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.strip-day[aria-current="date"] .day-number {
-		background: var(--ds-color-neutral-base-default);
-		color: var(--ds-color-neutral-base-contrast-default);
-	}
-
-	.strip-day[aria-pressed="true"] .day-number {
-		border: 2px solid var(--ds-color-neutral-border-default);
 	}
 
 	.ds-divider {
@@ -171,13 +140,8 @@
 		height: 1.75rem;
 	}
 
-	/* The same as the day card's heading on mobile */
 	.day-title {
 		flex: none;
-		font-size: 0.75rem;
-		font-weight: 500;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
 	}
 
 	.status {

@@ -9,7 +9,7 @@
 		weekdayNames,
 	} from "#lib/calendar/logic/dates.ts";
 	import { type CalendarItem, formatTimeStart } from "#lib/calendar/logic/items.ts";
-	import { formatTitle } from "#lib/calendar/logic/period.ts";
+	import { formatDayLabel } from "#lib/calendar/logic/period.ts";
 	import DayBars from "#lib/components/calendar/DayBars.svelte";
 
 	type Props = {
@@ -28,12 +28,10 @@
 
 	// The aria-label replaces the button's content, so the pill texts have to be in it too
 	function describeDay(day: Date, items: CalendarItem[]): string {
-		const title = formatTitle({ level: "day", date: day });
 		const count = `${items.length} ${items.length === 1 ? "oppføring" : "oppføringer"}`;
 		const names = items.map((item) => item.label).join(", ");
-		const hint = isSameDay(day, date) ? ". Trykk igjen for å åpne dagen" : "";
 
-		return items.length === 0 ? `${title}${hint}` : `${title}, ${count}: ${names}${hint}`;
+		return formatDayLabel(day, isSameDay(day, date), items.length > 0 ? `${count}: ${names}` : undefined);
 	}
 </script>
 
@@ -70,7 +68,7 @@
 		{/if}
 		<button
 			type="button"
-			class="ds-button day"
+			class="ds-button pg-day-button day"
 			class:outside={day.getMonth() !== date.getMonth()}
 			data-variant="tertiary"
 			aria-label={describeDay(day, items)}
@@ -78,7 +76,7 @@
 			aria-pressed={isSameDay(day, date)}
 			onclick={() => onselect(day)}
 		>
-			<span class="day-number">
+			<span class="pg-day-number day-number">
 				{day.getDate()}
 			</span>
 			<span
@@ -87,7 +85,7 @@
 			>
 				chevron_right
 			</span>
-			<span class="dots">
+			<span class="bars">
 				<DayBars {appointments} />
 			</span>
 			<span
@@ -138,47 +136,12 @@
 	}
 
 	.day {
-		--dsc-button-size: auto;
 		--dsc-button-padding: 0.375rem 0;
-		--dsc-button-color: var(--ds-color-neutral-text-default);
-		--dsc-button-background--hover: var(--ds-color-surface-tinted);
-		--dsc-button-background--active: transparent;
-		flex-direction: column;
 		justify-content: flex-start;
-		gap: 0.125rem;
-		width: auto;
-		height: auto;
-	}
-
-	.day-number {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 1.9rem;
-		height: 1.9rem;
-		border-radius: 50%;
-		font-size: 0.875rem;
-		line-height: 1;
-		font-variant-numeric: tabular-nums;
 	}
 
 	.outside {
 		--dsc-button-color: var(--ds-color-neutral-text-subtle);
-	}
-
-	.day[aria-current="date"] .day-number {
-		background: var(--ds-color-neutral-base-default);
-		color: var(--ds-color-neutral-base-contrast-default);
-	}
-
-	@media (width < 57.5rem) {
-		.day[aria-pressed="true"] .day-number {
-			border: 2px solid var(--ds-color-neutral-border-default);
-		}
-	}
-
-	.dots {
-		display: flex;
 	}
 
 	/* Low screens (e.g. 375 × 667): smaller days, so six rows fit without scrolling */
@@ -253,7 +216,7 @@
 			align-self: flex-start;
 		}
 
-		.dots {
+		.bars {
 			display: none;
 		}
 
@@ -289,7 +252,7 @@
 			display: none;
 		}
 
-		.grid-month:not(.with-pills) .dots {
+		.grid-month:not(.with-pills) .bars {
 			display: flex;
 			justify-content: center;
 			align-self: flex-start;

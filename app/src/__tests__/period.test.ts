@@ -3,6 +3,7 @@ import { formatIsoDate, parseIsoDate } from "../lib/calendar/logic/dates";
 import {
 	formatCompact,
 	formatDay,
+	formatDayLabel,
 	formatMonthWeeks,
 	formatTitle,
 	formatWeeks,
@@ -129,6 +130,19 @@ describe("formatMonthWeeks", () => {
 		["a month ending in next year's week 1", "2025-12-17", "Uke 49–1"],
 	])("%s", (_, date, weeks) => {
 		expect(formatMonthWeeks(parseIsoDate(date))).toBe(weeks);
+	});
+});
+
+describe("formatDayLabel", () => {
+	const day = parseIsoDate("2026-12-01");
+
+	it.each([
+		[false, undefined, "Tirsdag 1. desember 2026"],
+		[true, undefined, "Tirsdag 1. desember 2026. Trykk igjen for å åpne dagen"],
+		[false, "1 oppføring: Per Berg", "Tirsdag 1. desember 2026, 1 oppføring: Per Berg"],
+		[true, "1 oppføring: Per Berg", "Tirsdag 1. desember 2026, 1 oppføring: Per Berg. Trykk igjen for å åpne dagen"],
+	])("selected %s, details %s", (selected, details, label) => {
+		expect(formatDayLabel(day, selected, details)).toBe(label);
 	});
 });
 
