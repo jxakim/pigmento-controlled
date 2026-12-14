@@ -18,6 +18,8 @@
 		var(--ds-color-neutral-border-subtle) 35%,
 		var(--ds-color-neutral-surface-default)
 	);
+	/* The lines inside the calendar grids. See-through, so they stay visible on a hovered cell's tint */
+	--pg-grid-line: color-mix(in srgb, var(--ds-color-neutral-border-subtle) 25%, transparent);
 }
 
 /* 57.5rem = sidebar og innhold ved siden av hverandre: under dette flyttes menyen ned i en stripe nederst. */
