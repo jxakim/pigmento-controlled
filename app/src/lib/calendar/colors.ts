@@ -1,5 +1,5 @@
 import type { AppointmentTypeId } from "./appointmentTypes";
-import type { CalendarItem } from "./logic/items";
+import type { CalendarItem, LayerId } from "./logic/items";
 
 // The calendar's own colours, kept apart from the Designsystemet theme on purpose:
 // they are data, so they can become user settings later. These are the defaults.
@@ -12,7 +12,7 @@ export type ItemColor = {
 	marker: string;
 };
 
-export const layerColors: Record<string, ItemColor> = {
+export const layerColors: Record<LayerId, ItemColor> = {
 	appointments: {
 		background: "#9e1b62",
 		text: "#ffffff",

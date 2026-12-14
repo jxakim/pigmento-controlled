@@ -10,6 +10,7 @@
 		move,
 		type Period,
 	} from "#lib/calendar/logic/period.ts";
+	import { clock } from "#lib/clock.svelte.ts";
 	import { desktop } from "#lib/desktop.svelte.ts";
 
 	type Props = {
@@ -62,7 +63,7 @@
 
 	const weeks = $derived(formatWeeks(period));
 
-	const isToday = $derived(isSameDay(period.date, today()));
+	const isToday = $derived(isSameDay(period.date, clock.now));
 
 	// A variant is an attribute, so a media query in the CSS can't switch it
 	const arrowVariant = $derived(desktop.current ? "secondary" : "tertiary");

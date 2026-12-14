@@ -1,6 +1,11 @@
 <script lang="ts">
 	import { getItemColor, layerColors } from "#lib/calendar/colors.ts";
-	import { type CalendarItem, formatTimeRange, getItemsInLayer } from "#lib/calendar/logic/items.ts";
+	import {
+		type CalendarItem,
+		formatTimeRange,
+		getItemsInLayer,
+		getItemsOutsideLayer,
+	} from "#lib/calendar/logic/items.ts";
 	import {
 		endMinutes,
 		type Hours,
@@ -20,7 +25,7 @@
 	const { items, hours, nowMinutes }: Props = $props();
 
 	const bands = $derived(getItemsInLayer(items, "workHours"));
-	const placed = $derived(layoutOverlaps(items.filter((item) => item.layer !== "workHours")));
+	const placed = $derived(layoutOverlaps(getItemsOutsideLayer(items, "workHours")));
 
 	function top(item: CalendarItem): number {
 		return toPercent(startMinutes(item), hours);

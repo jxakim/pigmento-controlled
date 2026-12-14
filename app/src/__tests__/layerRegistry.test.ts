@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { CalendarLayer } from "../lib/calendar/layers/layer";
-import type { CalendarItem } from "../lib/calendar/logic/items";
+import type { CalendarItem, LayerId } from "../lib/calendar/logic/items";
 import { createLayerRegistry } from "../lib/calendar/state/layerRegistry.svelte";
 
 // A layer that always returns one item, so we can see which layers were asked
-function fakeLayer(id: string): CalendarLayer {
+function fakeLayer(id: LayerId): CalendarLayer {
 	const item: CalendarItem = {
 		id: `${id}-1`,
 		layer: id,
@@ -63,7 +63,7 @@ describe("layer registry", () => {
 
 	it("ignores an unknown layer id", () => {
 		const registry = createRegistry();
-		registry.toggleLayer("holidays");
+		registry.toggleLayer("holidays" as LayerId);
 
 		expect(visibleIds(registry)).toEqual(["appointments", "workHours", "notificationDays"]);
 	});

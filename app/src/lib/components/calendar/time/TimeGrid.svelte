@@ -19,11 +19,11 @@
 		days: Date[];
 		itemsByDay: Map<string, CalendarItem[]>;
 		hours: Hours;
-		/** Week only: shows a header per day that opens it */
+		showDayHeaders?: boolean;
 		onopenday?: (date: Date) => void;
 	};
 
-	const { days, itemsByDay, hours, onopenday }: Props = $props();
+	const { days, itemsByDay, hours, showDayHeaders = false, onopenday }: Props = $props();
 
 	const now = $derived(clock.now);
 
@@ -36,13 +36,13 @@
 {#key formatIsoDate(days[0])}
 	<div
 		class="time-grid pg-panel"
-		class:with-day-headers={onopenday !== undefined}
+		class:with-day-headers={showDayHeaders}
 		data-color="neutral"
 		style:--days={days.length}
 		style:--hours={hours.end - hours.start}
 		style:--default-hours={defaultHours.end - defaultHours.start}
 	>
-		{#if onopenday}
+		{#if showDayHeaders}
 			<span class="corner"></span>
 			{#each days as day (formatIsoDate(day))}
 				{@const appointments = getItemsInLayer(getItemsOnDay(itemsByDay, day), "appointments")}
@@ -53,7 +53,7 @@
 						data-variant="tertiary"
 						aria-label={formatDayLabel(day, false, describeItems(appointments))}
 						aria-current={isSameDay(day, now) ? "date" : undefined}
-						onclick={() => onopenday(day)}
+						onclick={() => onopenday?.(day)}
 					>
 						<span class="pg-overline pg-subtle">{getWeekdayName(day)}</span>
 						<span

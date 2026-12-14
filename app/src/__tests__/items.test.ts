@@ -9,6 +9,7 @@ import {
 	formatWorkHours,
 	getItemsInLayer,
 	getItemsOnDay,
+	getItemsOutsideLayer,
 	groupByDay,
 	itemsInRange,
 	splitByDay,
@@ -86,12 +87,16 @@ describe("itemsInRange", () => {
 	});
 });
 
-describe("getItemsInLayer", () => {
-	it("keeps only the items in the given layer", () => {
-		const appointment = item("2026-11-05T10:00", "2026-11-05T11:00", "a");
-		const shift = { ...item("2026-11-05T08:00", "2026-11-05T16:00", "b"), layer: "workHours" };
+describe("getItemsInLayer and getItemsOutsideLayer", () => {
+	const appointment = item("2026-11-05T10:00", "2026-11-05T11:00", "a");
+	const shift: CalendarItem = { ...item("2026-11-05T08:00", "2026-11-05T16:00", "b"), layer: "workHours" };
 
+	it("keeps only the items in the given layer", () => {
 		expect(getItemsInLayer([appointment, shift], "workHours")).toEqual([shift]);
+	});
+
+	it("keeps only the items outside the given layer", () => {
+		expect(getItemsOutsideLayer([appointment, shift], "workHours")).toEqual([appointment]);
 	});
 });
 

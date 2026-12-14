@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 	import { type AppointmentTypeId, appointmentTypes } from "#lib/calendar/appointmentTypes.ts";
 	import { getItemColor } from "#lib/calendar/colors.ts";
@@ -39,15 +40,17 @@
 		return type === item.label ? undefined : type;
 	}
 
-	function scrollToWhenSelected(day: Date): Attachment<HTMLElement> {
-		return (dayElement) => {
-			const dayList = dayElement.parentElement;
-			if (!dayList || !isSameDay(selected, day)) return;
+	const scrollToSelectedDay: Attachment<HTMLElement> = (dayList) => {
+		const selectedDate = formatIsoDate(selected);
 
-			const distanceFromListTop = dayElement.getBoundingClientRect().top - dayList.getBoundingClientRect().top;
+		tick().then(() => {
+			const selectedDay = dayList.querySelector(`[data-date="${selectedDate}"]`);
+			if (!selectedDay) return;
+
+			const distanceFromListTop = selectedDay.getBoundingClientRect().top - dayList.getBoundingClientRect().top;
 			dayList.scrollTo({ top: dayList.scrollTop + distanceFromListTop });
-		};
-	}
+		});
+	};
 </script>
 
 <div
@@ -84,49 +87,51 @@
 		aria-hidden="true"
 	>
 
-	<!-- A scroll area with nothing focusable inside must be focusable itself, or keyboard users can't scroll it -->
-	<!-- biome-ignore-start lint/a11y/noNoninteractiveTabindex: see the comment above -->
+	<!-- biome-ignore-start lint/a11y/noNoninteractiveTabindex: a scroll area without focusable content must be focusable to scroll by keyboard -->
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-	<ol
-		class="days ds-list--unstyled"
+	<section
+		class="days"
 		aria-label="Avtaler denne uka"
 		tabindex="0"
+		{@attach scrollToSelectedDay}
 	>
-		<!-- biome-ignore-end lint/a11y/noNoninteractiveTabindex: see the comment above -->
-		{#each daysWithAppointments as { day, appointments } (formatIsoDate(day))}
-			<li
-				class="day"
-				{@attach scrollToWhenSelected(day)}
-			>
-				<div class="day-header">
-					<h2 class="day-title pg-overline pg-subtle">{formatCompact({ level: "day", date: day })}</h2>
-					<span class="status pg-subtle pg-truncate">{describeDayStatus(appointments)}</span>
-				</div>
+		<!-- biome-ignore-end lint/a11y/noNoninteractiveTabindex: see biome-ignore-start -->
+		<ol class="ds-list--unstyled">
+			{#each daysWithAppointments as { day, appointments } (formatIsoDate(day))}
+				<li
+					class="day"
+					data-date={formatIsoDate(day)}
+				>
+					<div class="day-header">
+						<h2 class="day-title pg-overline pg-subtle">{formatCompact({ level: "day", date: day })}</h2>
+						<span class="status pg-subtle pg-truncate">{describeDayStatus(appointments)}</span>
+					</div>
 
-				{#if appointments.length > 0}
-					<ul class="appointments ds-list--unstyled">
-						{#each appointments as item (item.id)}
-							{@const color = getItemColor(item)}
-							{@const type = getTypeLabel(item)}
-							<li>
-								<span
-									class="card"
-									style:background-color={color.background}
-									style:color={color.text}
-								>
-									<span class="time">{formatTimeRange(item)}</span>
-									<strong class="label pg-truncate">{item.label}</strong>
-									{#if type}
-										<span class="type pg-truncate">{type}</span>
-									{/if}
-								</span>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			</li>
-		{/each}
-	</ol>
+					{#if appointments.length > 0}
+						<ul class="appointments ds-list--unstyled">
+							{#each appointments as item (item.id)}
+								{@const color = getItemColor(item)}
+								{@const type = getTypeLabel(item)}
+								<li>
+									<span
+										class="card"
+										style:background-color={color.background}
+										style:color={color.text}
+									>
+										<span class="time">{formatTimeRange(item)}</span>
+										<strong class="label pg-truncate">{item.label}</strong>
+										{#if type}
+											<span class="type pg-truncate">{type}</span>
+										{/if}
+									</span>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</li>
+			{/each}
+		</ol>
+	</section>
 </div>
 
 <style>

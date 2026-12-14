@@ -141,6 +141,7 @@
 					{days}
 					{itemsByDay}
 					{hours}
+					showDayHeaders
 					onopenday={(date) => navigate({ level: "day", date })}
 				/>
 			{:else if period.level === "week"}

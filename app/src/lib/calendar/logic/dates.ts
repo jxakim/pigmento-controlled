@@ -1,4 +1,4 @@
-export const weekdayNames = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
+export const weekdayNames = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"] as const;
 
 export function getWeekdayIndexFromMonday(date: Date): number {
 	return (date.getDay() + 6) % 7;

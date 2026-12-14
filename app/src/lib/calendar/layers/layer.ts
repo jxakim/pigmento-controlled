@@ -1,8 +1,8 @@
-import type { CalendarItem } from "../logic/items";
+import type { CalendarItem, LayerId } from "../logic/items";
 import type { Range } from "../logic/period";
 
 export type CalendarLayer = {
-	id: string;
+	id: LayerId;
 	label: string;
 	getItems(range: Range): CalendarItem[];
 };

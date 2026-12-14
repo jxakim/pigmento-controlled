@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { appointmentTypeColors, getItemColor, layerColors } from "#lib/calendar/colors.ts";
-import type { CalendarItem } from "#lib/calendar/logic/items.ts";
+import type { CalendarItem, LayerId } from "#lib/calendar/logic/items.ts";
 
-function item(layer: string, kind: string): CalendarItem {
+function item(layer: LayerId, kind: string): CalendarItem {
 	return { id: "1", layer, kind, start: "2026-11-05T10:00", end: "2026-11-05T11:00", label: "Test" };
 }
 

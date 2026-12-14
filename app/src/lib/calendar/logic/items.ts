@@ -2,9 +2,11 @@ import { blockedTimeType } from "../appointmentTypes";
 import { formatIsoDate, parseIsoDate } from "./dates";
 import type { Range } from "./period";
 
+export type LayerId = "appointments" | "workHours" | "notificationDays";
+
 export type CalendarItem = {
 	id: string;
-	layer: string;
+	layer: LayerId;
 	start: string; // "2026-11-05T10:00", local time
 	end: string; // exclusive; "2026-11-06T00:00" means "until midnight"
 	label: string;
@@ -63,8 +65,12 @@ export function formatDuration(segment: CalendarItem): string {
 	return `${hours.toLocaleString("nb-NO", { maximumFractionDigits: 1 })} t`;
 }
 
-export function getItemsInLayer(items: CalendarItem[], layer: string): CalendarItem[] {
+export function getItemsInLayer(items: CalendarItem[], layer: LayerId): CalendarItem[] {
 	return items.filter((item) => item.layer === layer);
+}
+
+export function getItemsOutsideLayer(items: CalendarItem[], layer: LayerId): CalendarItem[] {
+	return items.filter((item) => item.layer !== layer);
 }
 
 export function getItemsOnDay(itemsByDay: Map<string, CalendarItem[]>, day: Date): CalendarItem[] {
