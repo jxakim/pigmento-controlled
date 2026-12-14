@@ -25,7 +25,7 @@
 		<li>
 			<span
 				class="pg-dot"
-				style:--dot-color={appointmentTypeColors[type].background}
+				style:--dot-color={appointmentTypeColors[type].marker}
 				aria-hidden="true"
 			></span>
 			<span class="pg-truncate">{appointmentTypes[type].label}</span>

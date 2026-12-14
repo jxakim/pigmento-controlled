@@ -11,7 +11,7 @@
 	const maxBars = 3;
 
 	// One bar per colour, so three tattoos on one day give one bar
-	const colors = $derived([...new Set(appointments.map((item) => getItemColor(item).background))].slice(0, maxBars));
+	const colors = $derived([...new Set(appointments.map((item) => getItemColor(item).marker))].slice(0, maxBars));
 </script>
 
 <!-- Always as high as the most bars, also when empty, so every day is the same height -->
