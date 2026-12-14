@@ -38,7 +38,8 @@
 
 	// Wide layout: the toolbar on one row over the full width, and the day card or work hours in a column to
 	// the right of the view. Chosen when the toolbar fits on one row and the view still gets enough room next
-	// to the column, instead of at a fixed screen width (titles differ a lot in length)
+	// to the column, instead of at a fixed screen width (titles differ a lot in length). The room is checked
+	// in the week view too, which has no column, so every view switches layout at the same width
 	const sidePanelRem = 24;
 	const columnGapRem = 1.5;
 	/** The narrowest the month grid or time grid may get next to the column */
@@ -51,7 +52,7 @@
 	const wide = $derived.by(() => {
 		if (!desktop.current || toolbarOneRowWidth === 0) return false;
 		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-		const viewFits = !hasSidePanel || bodyWidth >= (minViewRem + columnGapRem + sidePanelRem) * rem;
+		const viewFits = bodyWidth >= (minViewRem + columnGapRem + sidePanelRem) * rem;
 		return bodyWidth >= toolbarOneRowWidth && viewFits;
 	});
 

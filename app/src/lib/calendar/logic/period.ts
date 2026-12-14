@@ -120,9 +120,9 @@ function capitalize(text: string): string {
 	return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-// "23.–29. november 2026", "30. november – 6. desember 2026" or across the new year with both years
+// "23.–29. nov 2026", "30. nov – 6. des 2026" or across the new year with both years
 function formatSpan(first: Date, last: Date): string {
-	const dayMonth = (date: Date) => `${date.getDate()}. ${monthNames[date.getMonth()]}`;
+	const dayMonth = (date: Date) => `${date.getDate()}. ${monthNames[date.getMonth()].slice(0, 3)}`;
 
 	if (first.getFullYear() !== last.getFullYear()) {
 		return `${dayMonth(first)} ${first.getFullYear()} – ${dayMonth(last)} ${last.getFullYear()}`;
@@ -171,14 +171,6 @@ export function formatTitle(period: Period): string {
 		case "day":
 			return `${formatDay(date)} ${year}`;
 	}
-}
-
-// Narrow desktop: the week's dates shortened. The week number is already in the line above (formatWeeks)
-export function formatShortTitle(period: Period): string {
-	if (period.level !== "week") return formatTitle(period);
-
-	const range = getRange(period);
-	return formatCompactSpan(range.start, lastDay(range));
 }
 
 // The weeks in the month's grid. Every day of a week has the same number, so the first and last day of

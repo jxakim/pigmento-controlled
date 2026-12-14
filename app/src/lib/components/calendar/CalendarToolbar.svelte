@@ -3,7 +3,6 @@
 	import { isSameDay, today } from "#lib/calendar/logic/dates.ts";
 	import {
 		formatCompact,
-		formatShortTitle,
 		formatTitle,
 		formatWeeks,
 		type Level,
@@ -112,7 +111,6 @@
 				aria-live="polite"
 			>
 				<span class="toolbar-title-long">{formatTitle(period)}</span>
-				<span class="toolbar-title-short">{formatShortTitle(period)}</span>
 				<span class="toolbar-title-compact">{formatCompact(period)}</span>
 			</h1>
 			{#if belowTitle}
@@ -229,8 +227,7 @@
 		min-width: 0;
 	}
 
-	.toolbar-title-long,
-	.toolbar-title-short {
+	.toolbar-title-long {
 		display: none;
 	}
 
@@ -291,21 +288,11 @@
 			display: none;
 		}
 
-		.toolbar-title-short {
+		.toolbar-title-long {
 			display: inline;
 		}
 
 		.toolbar-title-compact {
-			display: none;
-		}
-
-		/* The long title only where everything fits on one row. Also while measuring, so the width the
-		   page chooses the layout from doesn't depend on the layout it chose */
-		:is(.one-row, .toolbar:global(.measuring)) .toolbar-title-long {
-			display: inline;
-		}
-
-		:is(.one-row, .toolbar:global(.measuring)) .toolbar-title-short {
 			display: none;
 		}
 
