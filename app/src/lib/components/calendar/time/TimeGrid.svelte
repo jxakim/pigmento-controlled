@@ -33,6 +33,14 @@
 	function getNowMinutes(day: Date): number | undefined {
 		return isSameDay(day, now) ? now.getHours() * 60 + now.getMinutes() : undefined;
 	}
+
+	function describeAppointments(day: Date): string {
+		const items = itemsByDay.get(formatIsoDate(day)) ?? [];
+		const count = items.filter((item) => item.layer === "appointments").length;
+
+		if (count === 0) return "Ledig";
+		return `${count} ${count === 1 ? "avtale" : "avtaler"}`;
+	}
 </script>
 
 <!-- A new element per period: iOS can leave a reused one stuck scrolled when a short period replaces a long one mid-scroll -->
@@ -49,8 +57,14 @@
 			<span class="corner"></span>
 			{#each days as day (formatIsoDate(day))}
 				<div class="day-header" aria-current={isSameDay(day, now) ? "date" : undefined}>
-					{weekdayNames[(day.getDay() + 6) % 7]}
-					<span class="day-number">{day.getDate()}</span>
+					<span class="weekday pg-subtle">{weekdayNames[(day.getDay() + 6) % 7]}</span>
+					<span
+						class="day-number"
+						style:--digits={String(day.getDate()).length}
+					>
+						{day.getDate()}
+					</span>
+					<span class="summary pg-subtle pg-truncate">{describeAppointments(day)}</span>
 				</div>
 			{/each}
 		{/if}
@@ -81,7 +95,8 @@
 		padding-inline-end: 1.5rem;
 	}
 
-	.time-grid > :global(.time-column + .time-column) {
+	.time-grid > :global(.time-column + .time-column),
+	.day-header + .day-header {
 		border-inline-start: 1px solid var(--pg-grid-line);
 	}
 
@@ -93,20 +108,37 @@
 
 		.day-header {
 			display: flex;
-			align-items: center;
-			justify-content: center;
-			gap: 0.375rem;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.125rem;
+			padding: 0.5rem 0.875rem;
 		}
 
+		.weekday {
+			font-size: 0.75rem;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+		}
+
+		/* Pulled left by the space between the circle and the digits, so the digits line up with the text
+		   above and below. Tabular digits are 1ch wide each */
 		.day-number {
+			--size: 2.5rem;
 			display: grid;
 			place-items: center;
-			width: 1.9rem;
-			height: 1.9rem;
+			width: var(--size);
+			height: var(--size);
+			margin-inline-start: calc((var(--size) - var(--digits) * 1ch) / -2);
 			border-radius: 50%;
-			font-size: 0.875rem;
+			font-size: 1.5rem;
+			font-weight: 700;
 			line-height: 1;
 			font-variant-numeric: tabular-nums;
+		}
+
+		.summary {
+			max-width: 100%;
+			font-size: 0.75rem;
 		}
 
 		.day-header[aria-current="date"] .day-number {
@@ -116,7 +148,6 @@
 
 		.has-header {
 			grid-template-rows: auto minmax(0, 1fr);
-			row-gap: 0.5rem;
 		}
 	}
 </style>

@@ -4,6 +4,7 @@ import {
 	formatCompact,
 	formatDay,
 	formatMonthWeeks,
+	formatShortTitle,
 	formatTitle,
 	formatWeeks,
 	getKey,
@@ -154,5 +155,16 @@ describe("formatCompact", () => {
 		[period("day", "2026-12-01"), "Tir 1. des"],
 	])("%o → %s", (p, title) => {
 		expect(formatCompact(p)).toBe(title);
+	});
+});
+
+describe("formatShortTitle", () => {
+	it.each([
+		[period("week", "2026-11-23"), "23.–29. nov"],
+		[period("week", "2026-11-30"), "30. nov–6. des"],
+		[period("week", "2026-12-28"), "28. des–3. jan"],
+		[period("month", "2026-11-05"), "November 2026"],
+	])("%o → %s", (p, title) => {
+		expect(formatShortTitle(p)).toBe(title);
 	});
 });

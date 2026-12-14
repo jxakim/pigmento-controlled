@@ -173,6 +173,14 @@ export function formatTitle(period: Period): string {
 	}
 }
 
+// Narrow desktop: the week's dates shortened. The week number is already in the line above (formatWeeks)
+export function formatShortTitle(period: Period): string {
+	if (period.level !== "week") return formatTitle(period);
+
+	const range = getRange(period);
+	return formatCompactSpan(range.start, lastDay(range));
+}
+
 // The weeks in the month's grid. Every day of a week has the same number, so the first and last day of
 // the month are enough. Around the new year the numbers restart: January 2027 is "Uke 53–4"
 export function formatMonthWeeks(date: Date): string {
