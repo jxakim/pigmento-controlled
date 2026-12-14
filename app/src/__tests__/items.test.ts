@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
 	type CalendarItem,
+	describeDayStatus,
 	describeItems,
 	formatDuration,
 	formatTimeRange,
 	formatTimeStart,
 	formatWorkHours,
+	getItemsInLayer,
+	getItemsOnDay,
 	groupByDay,
 	itemsInRange,
 	splitByDay,
@@ -80,6 +83,44 @@ describe("itemsInRange", () => {
 	it("returns nothing for an empty range", () => {
 		const empty = { start: new Date(2026, 10, 6), end: new Date(2026, 10, 6) };
 		expect(itemsInRange([item("2026-11-05T22:00", "2026-11-06T02:00")], empty)).toEqual([]);
+	});
+});
+
+describe("getItemsInLayer", () => {
+	it("keeps only the items in the given layer", () => {
+		const appointment = item("2026-11-05T10:00", "2026-11-05T11:00", "a");
+		const shift = { ...item("2026-11-05T08:00", "2026-11-05T16:00", "b"), layer: "workHours" };
+
+		expect(getItemsInLayer([appointment, shift], "workHours")).toEqual([shift]);
+	});
+});
+
+describe("getItemsOnDay", () => {
+	const itemsByDay = groupByDay([item("2026-11-05T10:00", "2026-11-05T11:00", "a")]);
+
+	it("returns the items starting on that day", () => {
+		expect(getItemsOnDay(itemsByDay, new Date(2026, 10, 5)).map((found) => found.id)).toEqual(["a"]);
+	});
+
+	it("returns an empty list for a day without items", () => {
+		expect(getItemsOnDay(itemsByDay, new Date(2026, 10, 6))).toEqual([]);
+	});
+});
+
+describe("describeDayStatus", () => {
+	const booked = (kind: string) => ({ ...item("2026-11-05T10:00", "2026-11-05T11:00"), kind });
+
+	it.each([
+		["nothing", [], "Ledig"],
+		["only blocked time", [booked("unavailable")], "Blokkert"],
+		["one appointment", [booked("tattoo")], "1 avtale"],
+		[
+			"two appointments and blocked time",
+			[booked("tattoo"), booked("consultation"), booked("unavailable")],
+			"2 avtaler",
+		],
+	])("%s → %s", (_, appointments, status) => {
+		expect(describeDayStatus(appointments)).toBe(status);
 	});
 });
 

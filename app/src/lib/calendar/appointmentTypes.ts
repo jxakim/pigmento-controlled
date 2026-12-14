@@ -10,3 +10,5 @@ export const appointmentTypes = {
 } as const satisfies Record<string, AppointmentTypeConfig>;
 
 export type AppointmentTypeId = keyof typeof appointmentTypes;
+
+export const blockedTimeType: AppointmentTypeId = "unavailable";

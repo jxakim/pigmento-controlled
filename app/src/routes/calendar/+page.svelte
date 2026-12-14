@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { formatAddress, parseAddress } from "#lib/calendar/logic/address.ts";
-	import { formatIsoDate, getDaysInRange, isSameDay, today } from "#lib/calendar/logic/dates.ts";
-	import { groupByDay } from "#lib/calendar/logic/items.ts";
+	import { getDaysInRange, isSameDay, today } from "#lib/calendar/logic/dates.ts";
+	import { getItemsInLayer, getItemsOnDay, groupByDay } from "#lib/calendar/logic/items.ts";
 	import { getRange, move, type Period } from "#lib/calendar/logic/period.ts";
 	import { getVisibleHours } from "#lib/calendar/logic/timeGrid.ts";
 	import { getVisibleLayers } from "#lib/calendar/state/layerRegistry.svelte.ts";
@@ -24,9 +24,9 @@
 	const layers = $derived(getVisibleLayers());
 	const items = $derived(layers.flatMap((layer) => layer.getItems(range)));
 	const itemsByDay = $derived(groupByDay(items));
-	const appointments = $derived(items.filter((item) => item.layer === "appointments"));
+	const appointments = $derived(getItemsInLayer(items, "appointments"));
 	const hours = $derived(getVisibleHours(items, range));
-	const dayItems = $derived(itemsByDay.get(formatIsoDate(period.date)) ?? []);
+	const dayItems = $derived(getItemsOnDay(itemsByDay, period.date));
 	const showLegend = $derived(period.level !== "year");
 	const hasSidePanel = $derived(period.level === "month" || period.level === "day");
 
@@ -141,8 +141,7 @@
 					{days}
 					{itemsByDay}
 					{hours}
-					selected={period.date}
-					onselect={selectDay}
+					onopenday={(date) => navigate({ level: "day", date })}
 				/>
 			{:else if period.level === "week"}
 				<WeekList

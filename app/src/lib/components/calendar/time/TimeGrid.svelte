@@ -1,6 +1,12 @@
 <script lang="ts">
-	import { formatIsoDate, isSameDay, weekdayNames } from "#lib/calendar/logic/dates.ts";
-	import { type CalendarItem, describeItems } from "#lib/calendar/logic/items.ts";
+	import { formatIsoDate, getWeekdayName, isSameDay } from "#lib/calendar/logic/dates.ts";
+	import {
+		type CalendarItem,
+		describeDayStatus,
+		describeItems,
+		getItemsInLayer,
+		getItemsOnDay,
+	} from "#lib/calendar/logic/items.ts";
 	import { formatDayLabel } from "#lib/calendar/logic/period.ts";
 	import { defaultHours, type Hours } from "#lib/calendar/logic/timeGrid.ts";
 	import { clock } from "#lib/clock.svelte.ts";
@@ -13,30 +19,16 @@
 		days: Date[];
 		itemsByDay: Map<string, CalendarItem[]>;
 		hours: Hours;
-		/** Week only: the day picked in the week */
-		selected?: Date;
-		onselect?: (date: Date) => void;
+		/** Week only: shows a header per day that opens it */
+		onopenday?: (date: Date) => void;
 	};
 
-	const { days, itemsByDay, hours, selected, onselect }: Props = $props();
-
-	const hasHeader = $derived(days.length > 1);
+	const { days, itemsByDay, hours, onopenday }: Props = $props();
 
 	const now = $derived(clock.now);
 
 	function getNowMinutes(day: Date): number | undefined {
 		return isSameDay(day, now) ? now.getHours() * 60 + now.getMinutes() : undefined;
-	}
-
-	function getAppointments(day: Date): CalendarItem[] {
-		return (itemsByDay.get(formatIsoDate(day)) ?? []).filter((item) => item.layer === "appointments");
-	}
-
-	function describeAppointments(day: Date): string {
-		const count = getAppointments(day).length;
-
-		if (count === 0) return "Ledig";
-		return `${count} ${count === 1 ? "avtale" : "avtaler"}`;
 	}
 </script>
 
@@ -44,28 +36,35 @@
 {#key formatIsoDate(days[0])}
 	<div
 		class="time-grid pg-panel"
-		class:has-header={hasHeader}
+		class:with-day-headers={onopenday !== undefined}
 		data-color="neutral"
 		style:--days={days.length}
 		style:--hours={hours.end - hours.start}
 		style:--default-hours={defaultHours.end - defaultHours.start}
 	>
-		{#if hasHeader}
+		{#if onopenday}
 			<span class="corner"></span>
 			{#each days as day (formatIsoDate(day))}
-				<div
-					class="day-header"
-					aria-current={isSameDay(day, now) ? "date" : undefined}
-				>
-					<span class="pg-overline pg-subtle">{weekdayNames[(day.getDay() + 6) % 7]}</span>
-					<span
-						class="pg-day-number day-number"
-						style:--digits={String(day.getDate()).length}
+				{@const appointments = getItemsInLayer(getItemsOnDay(itemsByDay, day), "appointments")}
+				<div class="day-header">
+					<button
+						type="button"
+						class="ds-button pg-day-button day-header-button"
+						data-variant="tertiary"
+						aria-label={formatDayLabel(day, false, describeItems(appointments))}
+						aria-current={isSameDay(day, now) ? "date" : undefined}
+						onclick={() => onopenday(day)}
 					>
-						{day.getDate()}
-					</span>
-					<DayBars appointments={getAppointments(day)} />
-					<span class="summary pg-subtle pg-truncate">{describeAppointments(day)}</span>
+						<span class="pg-overline pg-subtle">{getWeekdayName(day)}</span>
+						<span
+							class="pg-day-number day-number"
+							style:--digits={String(day.getDate()).length}
+						>
+							{day.getDate()}
+						</span>
+						<DayBars {appointments} />
+						<span class="summary pg-subtle pg-truncate">{describeDayStatus(appointments)}</span>
+					</button>
 				</div>
 			{/each}
 		{/if}
@@ -73,12 +72,9 @@
 		<TimeAxis {hours} />
 		{#each days as day (formatIsoDate(day))}
 			<TimeColumn
-				items={itemsByDay.get(formatIsoDate(day)) ?? []}
+				items={getItemsOnDay(itemsByDay, day)}
 				{hours}
 				nowMinutes={getNowMinutes(day)}
-				selected={isSameDay(selected, day)}
-				label={formatDayLabel(day, isSameDay(selected, day), describeItems(getAppointments(day)))}
-				onselect={hasHeader ? () => onselect?.(day) : undefined}
 			/>
 		{/each}
 	</div>
@@ -108,12 +104,10 @@
 			overflow-y: visible;
 		}
 
-		.day-header {
-			display: flex;
-			flex-direction: column;
+		.day-header-button {
+			--dsc-button-padding: 0.5rem 0.875rem;
 			align-items: flex-start;
-			gap: 0.125rem;
-			padding: 0.5rem 0.875rem;
+			width: 100%;
 		}
 
 		/* Pulled left by the space between the circle and the digits, so the digits line up with the text
@@ -130,7 +124,7 @@
 			font-size: 0.75rem;
 		}
 
-		.has-header {
+		.with-day-headers {
 			grid-template-rows: auto minmax(0, 1fr);
 		}
 	}

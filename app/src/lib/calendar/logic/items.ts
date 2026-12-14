@@ -1,3 +1,4 @@
+import { blockedTimeType } from "../appointmentTypes";
 import { formatIsoDate, parseIsoDate } from "./dates";
 import type { Range } from "./period";
 
@@ -40,7 +41,7 @@ export function itemsInRange(items: CalendarItem[], range: Range): CalendarItem[
 }
 
 export function formatWorkHours(segments: CalendarItem[]): string {
-	const shifts = segments.filter((segment) => segment.layer === "workHours");
+	const shifts = getItemsInLayer(segments, "workHours");
 	if (shifts.length === 0) return "Ingen arbeidstid planlagt";
 
 	return shifts.map((shift) => `${shift.label} ${formatTimeRange(shift)}`).join(" · ");
@@ -60,6 +61,21 @@ export function formatDuration(segment: CalendarItem): string {
 	const hours = (minutes(formatEnd(segment)) - minutes(segment.start.slice(11, 16))) / 60;
 
 	return `${hours.toLocaleString("nb-NO", { maximumFractionDigits: 1 })} t`;
+}
+
+export function getItemsInLayer(items: CalendarItem[], layer: string): CalendarItem[] {
+	return items.filter((item) => item.layer === layer);
+}
+
+export function getItemsOnDay(itemsByDay: Map<string, CalendarItem[]>, day: Date): CalendarItem[] {
+	return itemsByDay.get(formatIsoDate(day)) ?? [];
+}
+
+export function describeDayStatus(appointments: CalendarItem[]): string {
+	const bookedCount = appointments.filter((appointment) => appointment.kind !== blockedTimeType).length;
+
+	if (bookedCount > 0) return `${bookedCount} ${bookedCount === 1 ? "avtale" : "avtaler"}`;
+	return appointments.length > 0 ? "Blokkert" : "Ledig";
 }
 
 export function describeItems(items: CalendarItem[]): string | undefined {

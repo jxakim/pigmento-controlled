@@ -1,9 +1,17 @@
 <script lang="ts">
+	import type { Attachment } from "svelte/attachments";
 	import { type AppointmentTypeId, appointmentTypes } from "#lib/calendar/appointmentTypes.ts";
 	import { getItemColor } from "#lib/calendar/colors.ts";
-	import { formatIsoDate, isSameDay, weekdayNames } from "#lib/calendar/logic/dates.ts";
-	import { type CalendarItem, describeItems, formatTimeRange } from "#lib/calendar/logic/items.ts";
-	import { formatCompact, formatDayLabel } from "#lib/calendar/logic/period.ts";
+	import { formatIsoDate, getWeekdayName, isSameDay } from "#lib/calendar/logic/dates.ts";
+	import {
+		type CalendarItem,
+		describeDayStatus,
+		describeItems,
+		formatTimeRange,
+		getItemsInLayer,
+		getItemsOnDay,
+	} from "#lib/calendar/logic/items.ts";
+	import { formatCompact, formatDayLabel, formatTitle } from "#lib/calendar/logic/period.ts";
 	import { clock } from "#lib/clock.svelte.ts";
 	import DayBars from "#lib/components/calendar/DayBars.svelte";
 
@@ -18,10 +26,10 @@
 
 	const now = $derived(clock.now);
 
-	const rows = $derived(
+	const daysWithAppointments = $derived(
 		days.map((day) => ({
 			day,
-			appointments: (itemsByDay.get(formatIsoDate(day)) ?? []).filter((item) => item.layer === "appointments"),
+			appointments: getItemsInLayer(getItemsOnDay(itemsByDay, day), "appointments"),
 		})),
 	);
 
@@ -30,14 +38,31 @@
 		const type = appointmentTypes[item.kind as AppointmentTypeId]?.label;
 		return type === item.label ? undefined : type;
 	}
+
+	function scrollToWhenSelected(day: Date): Attachment<HTMLElement> {
+		return (dayElement) => {
+			const dayList = dayElement.parentElement;
+			if (!dayList || !isSameDay(selected, day)) return;
+
+			const distanceFromListTop = dayElement.getBoundingClientRect().top - dayList.getBoundingClientRect().top;
+			dayList.scrollTo({ top: dayList.scrollTop + distanceFromListTop });
+		};
+	}
 </script>
 
 <div
 	class="week-list"
 	data-color="neutral"
 >
+	<p
+		class="ds-paragraph pg-subtle"
+		data-size="sm"
+	>
+		{formatTitle({ level: "week", date: days[0] })}
+	</p>
+
 	<div class="strip">
-		{#each rows as { day, appointments }, index (formatIsoDate(day))}
+		{#each daysWithAppointments as { day, appointments } (formatIsoDate(day))}
 			<button
 				type="button"
 				class="ds-button pg-day-button strip-day"
@@ -47,7 +72,7 @@
 				aria-pressed={isSameDay(selected, day)}
 				onclick={() => onselect(day)}
 			>
-				<span class="letter pg-subtle">{weekdayNames[index].charAt(0)}</span>
+				<span class="weekday-letter pg-subtle">{getWeekdayName(day).charAt(0)}</span>
 				<span class="pg-day-number">{day.getDate()}</span>
 				<DayBars {appointments} />
 			</button>
@@ -59,14 +84,23 @@
 		aria-hidden="true"
 	>
 
-	<ol class="days ds-list--unstyled">
-		{#each rows as { day, appointments } (formatIsoDate(day))}
-			<li class="day">
+	<!-- A scroll area with nothing focusable inside must be focusable itself, or keyboard users can't scroll it -->
+	<!-- biome-ignore-start lint/a11y/noNoninteractiveTabindex: see the comment above -->
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<ol
+		class="days ds-list--unstyled"
+		aria-label="Avtaler denne uka"
+		tabindex="0"
+	>
+		<!-- biome-ignore-end lint/a11y/noNoninteractiveTabindex: see the comment above -->
+		{#each daysWithAppointments as { day, appointments } (formatIsoDate(day))}
+			<li
+				class="day"
+				{@attach scrollToWhenSelected(day)}
+			>
 				<div class="day-header">
-					<span class="day-title pg-overline pg-subtle">{formatCompact({ level: "day", date: day })}</span>
-					{#if appointments.length === 0}
-						<span class="status pg-subtle pg-truncate">Ingen avtaler</span>
-					{/if}
+					<h2 class="day-title pg-overline pg-subtle">{formatCompact({ level: "day", date: day })}</h2>
+					<span class="status pg-subtle pg-truncate">{describeDayStatus(appointments)}</span>
 				</div>
 
 				{#if appointments.length > 0}
@@ -113,7 +147,7 @@
 		--dsc-button-padding: 0.25rem 0;
 	}
 
-	.letter {
+	.weekday-letter {
 		font-size: 0.75rem;
 	}
 
@@ -126,8 +160,15 @@
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
+		touch-action: pan-y;
 		padding-inline-end: 0.75rem;
 		scrollbar-gutter: stable;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.days {
+			scroll-behavior: smooth;
+		}
 	}
 
 	.day {

@@ -4,9 +4,22 @@ import {
 	getDaysInRange,
 	getIsoWeekNumber,
 	getMonthGridDays,
+	getWeekdayIndexFromMonday,
+	getWeekdayName,
 	isSameDay,
 	parseIsoDate,
 } from "../lib/calendar/logic/dates";
+
+describe("getWeekdayIndexFromMonday and getWeekdayName", () => {
+	it.each([
+		["2026-11-30", 0, "Man"],
+		["2026-12-02", 2, "Ons"],
+		["2026-12-06", 6, "Søn"],
+	])("%s is day %i, %s", (date, index, name) => {
+		expect(getWeekdayIndexFromMonday(parseIsoDate(date))).toBe(index);
+		expect(getWeekdayName(parseIsoDate(date))).toBe(name);
+	});
+});
 
 describe("parseIsoDate and formatIsoDate", () => {
 	it("parses a date as local midnight", () => {

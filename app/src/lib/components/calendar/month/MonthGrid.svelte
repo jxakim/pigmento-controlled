@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { getItemColor } from "#lib/calendar/colors.ts";
+	import { getIsoWeekNumber, getMonthGridDays, isSameDay, weekdayNames } from "#lib/calendar/logic/dates.ts";
 	import {
-		formatIsoDate,
-		getIsoWeekNumber,
-		getMonthGridDays,
-		isSameDay,
-		weekdayNames,
-	} from "#lib/calendar/logic/dates.ts";
-	import { type CalendarItem, describeItems, formatTimeStart } from "#lib/calendar/logic/items.ts";
+		type CalendarItem,
+		describeItems,
+		formatTimeStart,
+		getItemsInLayer,
+		getItemsOnDay,
+	} from "#lib/calendar/logic/items.ts";
 	import { formatDayLabel } from "#lib/calendar/logic/period.ts";
 	import { clock } from "#lib/clock.svelte.ts";
 	import DayBars from "#lib/components/calendar/DayBars.svelte";
@@ -53,8 +53,8 @@
 	{/each}
 
 	{#each days as day, index (index)}
-		{@const items = itemsByDay.get(formatIsoDate(day)) ?? []}
-		{@const appointments = items.filter((item) => item.layer === "appointments")}
+		{@const items = getItemsOnDay(itemsByDay, day)}
+		{@const appointments = getItemsInLayer(items, "appointments")}
 		{#if index % 7 === 0}
 			<span
 				class="week pg-subtle"

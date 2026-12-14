@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getItemColor, layerColors } from "#lib/calendar/colors.ts";
-	import { type CalendarItem, formatTimeRange } from "#lib/calendar/logic/items.ts";
+	import { type CalendarItem, formatTimeRange, getItemsInLayer } from "#lib/calendar/logic/items.ts";
 	import {
 		endMinutes,
 		type Hours,
@@ -15,15 +15,11 @@
 		hours: Hours;
 		/** Minutes since midnight, only when this column is today */
 		nowMinutes?: number;
-		selected?: boolean;
-		/** The aria-label of the button that selects the day */
-		label?: string;
-		onselect?: () => void;
 	};
 
-	const { items, hours, nowMinutes, selected, label, onselect }: Props = $props();
+	const { items, hours, nowMinutes }: Props = $props();
 
-	const bands = $derived(items.filter((item) => item.layer === "workHours"));
+	const bands = $derived(getItemsInLayer(items, "workHours"));
 	const placed = $derived(layoutOverlaps(items.filter((item) => item.layer !== "workHours")));
 
 	function top(item: CalendarItem): number {
@@ -37,7 +33,6 @@
 
 <div
 	class="time-column"
-	class:selected
 	style:--hours={hours.end - hours.start}
 	style:--band-color={layerColors.workHours.background}
 >
@@ -74,16 +69,6 @@
 			style:top="{toPercent(nowMinutes, hours)}%"
 			aria-hidden="true"
 		></div>
-	{/if}
-
-	{#if onselect}
-		<button
-			type="button"
-			class="select-day"
-			aria-label={label}
-			aria-pressed={selected}
-			onclick={onselect}
-		></button>
 	{/if}
 </div>
 
@@ -152,32 +137,6 @@
 			align-items: stretch;
 			gap: 0;
 			padding-block: 0.125rem;
-		}
-	}
-
-	.select-day {
-		position: absolute;
-		inset: 0;
-		padding: 0;
-		border: 0;
-		background: transparent;
-		cursor: pointer;
-	}
-
-	/* Inside the column, so the neighbouring columns don't cover it */
-	.select-day:focus-visible {
-		outline: 2px solid var(--ds-color-focus-outer);
-		outline-offset: -2px;
-	}
-
-	.selected {
-		outline: 1px solid var(--ds-color-base-default);
-		outline-offset: -1px;
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.time-column:has(.select-day:hover) {
-			background-color: var(--ds-color-surface-tinted);
 		}
 	}
 </style>
