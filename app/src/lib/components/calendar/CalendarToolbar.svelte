@@ -128,6 +128,17 @@
 		>
 			<button
 				type="button"
+				class="ds-button today"
+				data-variant="secondary"
+				data-color="neutral"
+				aria-disabled={isToday}
+				onclick={showToday}
+			>
+				I dag
+			</button>
+
+			<button
+				type="button"
 				class="ds-button"
 				data-variant="tertiary"
 				data-icon
@@ -140,16 +151,6 @@
 				>
 					chevron_left
 				</span>
-			</button>
-
-			<button
-				type="button"
-				class="ds-button today"
-				data-variant="tertiary"
-				aria-disabled={isToday}
-				onclick={showToday}
-			>
-				I dag
 			</button>
 
 			<button
@@ -259,11 +260,13 @@
 		--dsc-button-color: var(--ds-color-neutral-text-default);
 	}
 
-	/* Mobile doesnt have much room next to the title. "I dag" stays in the day view, where you most often
-	   need to jump back */
+	.today {
+		margin-inline-end: 0.5rem;
+	}
+
+	/* Mobile doesnt have much room next to the title */
 	@media (width < 57.5rem) {
-		.weeks,
-		.toolbar:not([data-level="day"]) .today {
+		.weeks {
 			display: none;
 		}
 
