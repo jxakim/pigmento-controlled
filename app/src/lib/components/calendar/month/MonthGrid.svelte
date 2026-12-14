@@ -224,11 +224,9 @@
 	}
 
 	@media (width >= 57.5rem) {
-		/* The lines are the grid's own colour showing through the 1px gaps. The cells take the panel's
-		   colour, the same white box as the week and day views */
 		.grid-month {
 			gap: 1px;
-			background: var(--pg-panel-border);
+			background: var(--pg-grid-line);
 			overflow: clip;
 		}
 
