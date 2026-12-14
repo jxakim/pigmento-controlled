@@ -151,7 +151,7 @@
 		flex: none;
 		margin: 0;
 	}
-	
+
 	.days {
 		flex: 1;
 		min-height: 0;

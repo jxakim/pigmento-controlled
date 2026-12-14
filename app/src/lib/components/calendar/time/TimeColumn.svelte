@@ -17,10 +17,12 @@
 		nowMinutes?: number;
 		/** The day picked in the week */
 		selected?: boolean;
+		/** What the column's button says to a screen reader, when it can be selected */
+		label?: string;
 		onselect?: () => void;
 	};
 
-	const { items, hours, nowMinutes, selected, onselect }: Props = $props();
+	const { items, hours, nowMinutes, selected, label, onselect }: Props = $props();
 
 	const bands = $derived(items.filter((item) => item.layer === "workHours"));
 	const placed = $derived(layoutOverlaps(items.filter((item) => item.layer !== "workHours")));
@@ -34,14 +36,12 @@
 	}
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
 	class="time-column"
 	class:selected={selected}
 	class:selectable={onselect}
 	style:--hours={hours.end - hours.start}
 	style:--band-color={layerColors.workHours.background}
-	onclick={onselect}
 >
 	{#each bands as band (band.id)}
 		<div
@@ -76,6 +76,16 @@
 			style:top="{toPercent(nowMinutes, hours)}%"
 			aria-hidden="true"
 		></div>
+	{/if}
+
+	{#if onselect}
+		<button
+			type="button"
+			class="select-day"
+			aria-label={label}
+			aria-pressed={selected}
+			onclick={onselect}
+		></button>
 	{/if}
 </div>
 
@@ -148,8 +158,19 @@
 		}
 	}
 
-	.selectable {
+	.select-day {
+		position: absolute;
+		inset: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
 		cursor: pointer;
+	}
+
+	/* Inside the column, so the neighbouring columns don't cover it */
+	.select-day:focus-visible {
+		outline: 2px solid var(--ds-color-focus-outer);
+		outline-offset: -2px;
 	}
 
 	/* The same as a day in the month grid: tinted on hover, a border around the selected day */

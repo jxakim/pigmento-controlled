@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { formatIsoDate, isSameDay, weekdayNames } from "#lib/calendar/logic/dates.ts";
 	import type { CalendarItem } from "#lib/calendar/logic/items.ts";
+	import { formatTitle } from "#lib/calendar/logic/period.ts";
 	import { defaultHours, type Hours } from "#lib/calendar/logic/timeGrid.ts";
 	import DayBars from "#lib/components/calendar/DayBars.svelte";
 	import TimeAxis from "#lib/components/calendar/time/TimeAxis.svelte";
@@ -84,6 +85,8 @@
 				{hours}
 				nowMinutes={getNowMinutes(day)}
 				selected={isSameDay(selected, day)}
+				label={formatTitle({ level: "day", date: day }) +
+					(isSameDay(selected, day) ? ". Trykk igjen for å åpne dagen" : "")}
 				onselect={hasHeader ? () => onselect?.(day) : undefined}
 			/>
 		{/each}

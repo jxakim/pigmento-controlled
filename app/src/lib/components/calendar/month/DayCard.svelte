@@ -264,7 +264,7 @@
 			grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
 			grid-auto-rows: max-content;
 			overflow: hidden;
-    }
+		}
 	}
 
 	.wide {
