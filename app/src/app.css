@@ -10,18 +10,16 @@
 	--pg-bottom-bar-height: 0rem;
 	--pg-bottom-bar-space: 0rem;
 
-	/* The boxes around the parts of a page on desktop (see .pg-panel): white on a faint pink page */
-	--pg-page-tinted: color-mix(
-		in srgb,
-		var(--ds-color-brand1-background-tinted) 30%,
-		var(--ds-color-brand1-background-default)
-	);
+	/* The boxes around the parts of a page on desktop (see .pg-panel): white on a white page, set apart by
+	   their border and shadow */
 	--pg-panel-background: var(--ds-color-neutral-surface-default);
 	--pg-panel-border: color-mix(
 		in srgb,
 		var(--ds-color-neutral-border-subtle) 35%,
 		var(--ds-color-neutral-surface-default)
 	);
+	/* The lines inside the calendar grids. See-through, so they stay visible on a hovered cell's tint */
+	--pg-grid-line: color-mix(in srgb, var(--ds-color-neutral-border-subtle) 25%, transparent);
 }
 
 /* 57.5rem = sidebar og innhold ved siden av hverandre: under dette flyttes menyen ned i en stripe nederst. */
@@ -81,7 +79,7 @@ body {
 	font-family: var(--pg-font-body);
 	font-size: 1rem;
 	line-height: normal;
-	background: var(--ds-color-brand1-background-default);
+	background: var(--ds-color-neutral-background-default);
 	color: var(--ds-color-neutral-text-default);
 }
 
@@ -114,6 +112,48 @@ h3 {
 
 .pg-subtle {
 	color: var(--ds-color-neutral-text-subtle);
+}
+
+.pg-overline {
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+/* A day in the month grid and the week strip: a tertiary .ds-button with the date in a circle */
+.pg-day-button {
+	--dsc-button-size: auto;
+	--dsc-button-color: var(--ds-color-neutral-text-default);
+	--dsc-button-background--hover: var(--ds-color-surface-tinted);
+	--dsc-button-background--active: transparent;
+	flex-direction: column;
+	gap: 0.125rem;
+	width: auto;
+	height: auto;
+}
+
+.pg-day-number {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: var(--day-number-size, 1.9rem);
+	height: var(--day-number-size, 1.9rem);
+	border-radius: 50%;
+	font-size: 0.875rem;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+[aria-current="date"] > .pg-day-number {
+	background: var(--ds-color-neutral-base-default);
+	color: var(--ds-color-neutral-base-contrast-default);
+}
+
+@media (width < 57.5rem) {
+	[aria-pressed="true"] > .pg-day-number {
+		border: 2px solid var(--ds-color-neutral-border-default);
+	}
 }
 
 .pg-band-planned {

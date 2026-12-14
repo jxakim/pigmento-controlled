@@ -120,9 +120,9 @@ function capitalize(text: string): string {
 	return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-// "23.–29. november 2026", "30. november – 6. desember 2026" or across the new year with both years
+// "23.–29. nov 2026", "30. nov – 6. des 2026" or across the new year with both years
 function formatSpan(first: Date, last: Date): string {
-	const dayMonth = (date: Date) => `${date.getDate()}. ${monthNames[date.getMonth()]}`;
+	const dayMonth = (date: Date) => `${date.getDate()}. ${monthNames[date.getMonth()].slice(0, 3)}`;
 
 	if (first.getFullYear() !== last.getFullYear()) {
 		return `${dayMonth(first)} ${first.getFullYear()} – ${dayMonth(last)} ${last.getFullYear()}`;
@@ -131,15 +131,6 @@ function formatSpan(first: Date, last: Date): string {
 		return `${dayMonth(first)} – ${dayMonth(last)} ${last.getFullYear()}`;
 	}
 	return `${first.getDate()}.–${dayMonth(last)} ${last.getFullYear()}`;
-}
-
-function formatCompactSpan(first: Date, last: Date): string {
-	const dayMonth = (date: Date) => `${date.getDate()}. ${monthNames[date.getMonth()].slice(0, 3)}`;
-
-	if (first.getMonth() !== last.getMonth()) {
-		return `${dayMonth(first)}–${dayMonth(last)}`;
-	}
-	return `${first.getDate()}.–${dayMonth(last)}`;
 }
 
 function lastDay({ end }: Range): Date {
@@ -163,8 +154,9 @@ export function formatTitle(period: Period): string {
 			return capitalize(`${monthNames[date.getMonth()]} ${year}`);
 
 		case "week": {
+			// The week number is in the line above the title (formatWeeks)
 			const range = getRange(period);
-			return `Uke ${getIsoWeekNumber(date)} · ${formatSpan(range.start, lastDay(range))}`;
+			return formatSpan(range.start, lastDay(range));
 		}
 
 		case "day":
@@ -183,6 +175,26 @@ export function formatMonthWeeks(date: Date): string {
 	return `Uke ${first}–${last}`;
 }
 
+// The label of a day button. A second press on the selected day opens it
+export function formatDayLabel(date: Date, selected: boolean, details?: string): string {
+	const title = formatTitle({ level: "day", date });
+	const label = details ? `${title}, ${details}` : title;
+	return selected ? `${label}. Trykk igjen for å åpne dagen` : label;
+}
+
+// The line above the title
+export function formatWeeks({ level, date }: Period): string | undefined {
+	switch (level) {
+		case "year":
+			return undefined;
+		case "month":
+			return formatMonthWeeks(date);
+		case "week":
+		case "day":
+			return `Uke ${getIsoWeekNumber(date)}`;
+	}
+}
+
 export function formatCompact(period: Period): string {
 	const { level, date } = period;
 	const year = date.getFullYear();
@@ -194,10 +206,8 @@ export function formatCompact(period: Period): string {
 		case "month":
 			return capitalize(`${monthNames[date.getMonth()].slice(0, 3)} ${year}`);
 
-		case "week": {
-			const range = getRange(period);
-			return `Uke ${getIsoWeekNumber(date)} · ${formatCompactSpan(range.start, lastDay(range))}`;
-		}
+		case "week":
+			return `Uke ${getIsoWeekNumber(date)}`;
 
 		case "day":
 			return capitalize(

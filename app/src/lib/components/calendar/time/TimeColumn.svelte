@@ -1,6 +1,11 @@
 <script lang="ts">
 	import { getItemColor, layerColors } from "#lib/calendar/colors.ts";
-	import { type CalendarItem, formatTimeRange } from "#lib/calendar/logic/items.ts";
+	import {
+		type CalendarItem,
+		formatTimeRange,
+		getItemsInLayer,
+		getItemsOutsideLayer,
+	} from "#lib/calendar/logic/items.ts";
 	import {
 		endMinutes,
 		type Hours,
@@ -19,8 +24,8 @@
 
 	const { items, hours, nowMinutes }: Props = $props();
 
-	const bands = $derived(items.filter((item) => item.layer === "workHours"));
-	const placed = $derived(layoutOverlaps(items.filter((item) => item.layer !== "workHours")));
+	const bands = $derived(getItemsInLayer(items, "workHours"));
+	const placed = $derived(layoutOverlaps(getItemsOutsideLayer(items, "workHours")));
 
 	function top(item: CalendarItem): number {
 		return toPercent(startMinutes(item), hours);
@@ -56,8 +61,10 @@
 			style:background-color={color.background}
 			style:color={color.text}
 		>
-			<strong>{item.label}</strong>
-			{formatTimeRange(item)}
+			<div class="item-content">
+				<strong class="pg-truncate">{item.label}</strong>
+				<span class="pg-truncate">{formatTimeRange(item)}</span>
+			</div>
 		</div>
 	{/each}
 
@@ -96,7 +103,7 @@
 		height: 100%;
 		background: repeating-linear-gradient(
 			to bottom,
-			var(--pg-panel-border) 0 1px,
+			var(--pg-grid-line) 0 1px,
 			transparent 1px calc(100% / var(--hours))
 		);
 	}
@@ -112,11 +119,29 @@
 
 	/* The transparent border, with the colour kept inside it, leaves a small gap between items that touch */
 	.item {
+		container-type: size;
 		overflow: hidden;
-		padding: 0.125rem 0.375rem;
+		padding-inline: 0.375rem;
 		border: 1px solid transparent;
 		border-radius: var(--ds-border-radius-md);
 		background-clip: padding-box;
 		font-size: 0.75rem;
+	}
+
+	.item-content {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		height: 100%;
+	}
+
+	/* Room for two lines */
+	@container (height >= 2.25rem) {
+		.item-content {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0;
+			padding-block: 0.125rem;
+		}
 	}
 </style>

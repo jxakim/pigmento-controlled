@@ -3,13 +3,15 @@
 	import { isSameDay, today } from "#lib/calendar/logic/dates.ts";
 	import {
 		formatCompact,
-		formatMonthWeeks,
 		formatTitle,
+		formatWeeks,
 		type Level,
 		levels,
 		move,
 		type Period,
 	} from "#lib/calendar/logic/period.ts";
+	import { clock } from "#lib/clock.svelte.ts";
+	import { desktop } from "#lib/desktop.svelte.ts";
 
 	type Props = {
 		period: Period;
@@ -59,7 +61,13 @@
 	const levelNames: Record<Level, string> = { year: "År", month: "Måned", week: "Uke", day: "Dag" };
 	const unit = $derived(levelNames[period.level].toLowerCase());
 
-	const isToday = $derived(isSameDay(period.date, today()));
+	const weeks = $derived(formatWeeks(period));
+
+	const isToday = $derived(isSameDay(period.date, clock.now));
+
+	// A variant is an attribute, so a media query in the CSS can't switch it
+	const arrowVariant = $derived(desktop.current ? "secondary" : "tertiary");
+	const arrowColor = $derived(desktop.current ? "neutral" : undefined);
 
 	function showToday() {
 		if (isToday) return;
@@ -94,12 +102,14 @@
 		{/if}
 
 		<div class="toolbar-title-wrapper">
-			<p
-				class="weeks ds-paragraph pg-subtle"
-				data-size="sm"
-			>
-				{formatMonthWeeks(period.date)}
-			</p>
+			{#if weeks}
+				<p
+					class="weeks ds-paragraph pg-subtle"
+					data-size="sm"
+				>
+					{weeks}
+				</p>
+			{/if}
 
 			<h1
 				class="toolbar-title ds-heading pg-truncate"
@@ -125,7 +135,8 @@
 			<button
 				type="button"
 				class="ds-button"
-				data-variant="tertiary"
+				data-variant={arrowVariant}
+				data-color={arrowColor}
 				data-icon
 				aria-label="Forrige {unit}"
 				onclick={() => onnavigate(move(period, -1))}
@@ -141,7 +152,8 @@
 			<button
 				type="button"
 				class="ds-button today"
-				data-variant="tertiary"
+				data-variant="secondary"
+				data-color="neutral"
 				aria-disabled={isToday}
 				onclick={showToday}
 			>
@@ -151,7 +163,8 @@
 			<button
 				type="button"
 				class="ds-button"
-				data-variant="tertiary"
+				data-variant={arrowVariant}
+				data-color={arrowColor}
 				data-icon
 				aria-label="Neste {unit}"
 				onclick={() => onnavigate(move(period, 1))}
@@ -216,6 +229,7 @@
 		grid-area: steps;
 		align-items: center;
 	}
+
 	.toolbar-title-wrapper {
 		display: flex;
 		flex: 1;
@@ -255,12 +269,28 @@
 		--dsc-button-color: var(--ds-color-neutral-text-default);
 	}
 
-	/* Mobile doesnt have much room next to the title. "I dag" stays in the day view, where you most often
-	   need to jump back */
+	.toolbar-steps .ds-button {
+		--dsc-button-border-color: var(--ds-color-neutral-background-tinted);
+		--dsc-button-color: var(--ds-color-neutral-text-default);
+	}
+
+	.today[aria-disabled="true"] {
+		--dsc-button-color: var(--ds-color-neutral-text-subtle);
+		opacity: 1;
+	}
+
 	@media (width < 57.5rem) {
-		.weeks,
-		.toolbar:not([data-level="day"]) .today {
+		.weeks {
 			display: none;
+		}
+
+		.toolbar-steps {
+			gap: 0.25rem;
+		}
+
+		.today {
+			order: -1;
+			margin-inline-end: 0.25rem;
 		}
 
 		.toolbar-title {
@@ -272,6 +302,10 @@
 		/* Narrow desktop: the mobile grid, but with more room between the title and the arrows */
 		.toolbar {
 			column-gap: 1.5rem;
+		}
+
+		.toolbar-steps {
+			gap: 0.375rem;
 		}
 
 		/* "I dag" on the legend's line. Lined up by the text, not the box: the buttons are taller than a
@@ -335,6 +369,11 @@
 		.toolbar:global(.measuring) {
 			flex-wrap: nowrap;
 			width: max-content;
+		}
+
+		/* Not counted: the legend shortens its labels to fit, so only the title and actions decide the layout */
+		.toolbar:global(.measuring) .toolbar-below-title {
+			display: none;
 		}
 	}
 </style>

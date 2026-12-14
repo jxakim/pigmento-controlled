@@ -1,3 +1,13 @@
+export const weekdayNames = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"] as const;
+
+export function getWeekdayIndexFromMonday(date: Date): number {
+	return (date.getDay() + 6) % 7;
+}
+
+export function getWeekdayName(date: Date): string {
+	return weekdayNames[getWeekdayIndexFromMonday(date)];
+}
+
 export function parseIsoDate(isoDate: string): Date {
 	const [year, month, day] = isoDate.split("-").map(Number);
 
@@ -30,7 +40,7 @@ export function getDaysInRange(start: Date, end: Date): Date[] {
 // The full weeks the month touches (4–6), from the Monday on or before the 1st. Day numbers outside
 // the month roll over into the months around it, so new Date(2026, 10, 0) is 31 October
 export function getMonthGridDays(year: number, monthIndex: number): Date[] {
-	const daysBefore = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
+	const daysBefore = getWeekdayIndexFromMonday(new Date(year, monthIndex, 1));
 	const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
 	const weeks = Math.ceil((daysBefore + daysInMonth) / 7);
 
@@ -40,7 +50,7 @@ export function getMonthGridDays(year: number, monthIndex: number): Date[] {
 export function getIsoWeekNumber(date: Date): number {
 	// A week belongs to the year its Thursday falls in, so jump to this week's Thursday
 	const thursday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-	thursday.setDate(thursday.getDate() + 3 - ((thursday.getDay() + 6) % 7));
+	thursday.setDate(thursday.getDate() + 3 - getWeekdayIndexFromMonday(thursday));
 
 	const startOfYear = new Date(thursday.getFullYear(), 0, 1);
 	const dayOfYear = Math.round((thursday.getTime() - startOfYear.getTime()) / 86_400_000) + 1;

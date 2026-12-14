@@ -1,30 +1,34 @@
 <script lang="ts">
-	import { MediaQuery } from "svelte/reactivity";
 	import { formatAddress, parseAddress } from "#lib/calendar/logic/address.ts";
-	import { formatIsoDate, isSameDay, today } from "#lib/calendar/logic/dates.ts";
-	import { groupByDay } from "#lib/calendar/logic/items.ts";
+	import { getDaysInRange, isSameDay, today } from "#lib/calendar/logic/dates.ts";
+	import { getItemsInLayer, getItemsOnDay, groupByDay } from "#lib/calendar/logic/items.ts";
 	import { getRange, move, type Period } from "#lib/calendar/logic/period.ts";
 	import { getVisibleHours } from "#lib/calendar/logic/timeGrid.ts";
 	import { getVisibleLayers } from "#lib/calendar/state/layerRegistry.svelte.ts";
 	import { swipe } from "#lib/calendar/swipe.ts";
 	import CalendarLegend from "#lib/components/calendar/CalendarLegend.svelte";
 	import CalendarToolbar from "#lib/components/calendar/CalendarToolbar.svelte";
-	import DayView from "#lib/components/calendar/day/DayView.svelte";
 	import WorkHoursCard from "#lib/components/calendar/day/WorkHoursCard.svelte";
 	import DayCard from "#lib/components/calendar/month/DayCard.svelte";
 	import MonthGrid from "#lib/components/calendar/month/MonthGrid.svelte";
+	import TimeGrid from "#lib/components/calendar/time/TimeGrid.svelte";
+	import WeekList from "#lib/components/calendar/week/WeekList.svelte";
+	import { desktop } from "#lib/desktop.svelte.ts";
 	import { afterNavigate, goto } from "$app/navigation";
 	import { page } from "$app/state";
 
 	const period: Period = $derived(parseAddress(page.url.searchParams) ?? { level: "month", date: today() });
 
+	const range = $derived(getRange(period));
+	const days = $derived(getDaysInRange(range.start, range.end));
 	const layers = $derived(getVisibleLayers());
-	const items = $derived(layers.flatMap((layer) => layer.getItems(getRange(period))));
+	const items = $derived(layers.flatMap((layer) => layer.getItems(range)));
 	const itemsByDay = $derived(groupByDay(items));
-	const appointments = $derived(items.filter((item) => item.layer === "appointments"));
-	const hours = $derived(getVisibleHours(items, getRange(period)));
-	const dayItems = $derived(itemsByDay.get(formatIsoDate(period.date)) ?? []);
-	const showLegend = $derived(period.level === "month" || period.level === "day");
+	const appointments = $derived(getItemsInLayer(items, "appointments"));
+	const hours = $derived(getVisibleHours(items, range));
+	const dayItems = $derived(getItemsOnDay(itemsByDay, period.date));
+	const showLegend = $derived(period.level !== "year");
+	const hasSidePanel = $derived(period.level === "month" || period.level === "day");
 
 	let previous = $state<Period>();
 
@@ -34,20 +38,22 @@
 		}
 	});
 
-	// Wide layout: the day card or work hours in a column to the right of the grid, with the toolbar on one row
-	// above the grid. Chosen when that row fits next to the column, instead of at a fixed screen width, so
-	// the toolbar's actions and the column always move down together (titles differ a lot in length)
-	const sidePanelRem = 30;
+	// Wide layout: the toolbar on one row, and the day card or work hours in a column next to the view.
+	// Chosen from the measured widths instead of a fixed screen width, because titles differ a lot in length.
+	// The room for the column is checked in every view, so they all switch layout at the same width
+	const sidePanelRem = 24;
 	const columnGapRem = 1.5;
+	/** The narrowest the view may get next to the column */
+	const minViewRem = 32;
 
-	const desktop = new MediaQuery("width >= 57.5rem");
 	let bodyWidth = $state(0);
 	let toolbarOneRowWidth = $state(0);
 
 	const wide = $derived.by(() => {
 		if (!desktop.current || toolbarOneRowWidth === 0) return false;
 		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-		return bodyWidth - (sidePanelRem + columnGapRem) * rem >= toolbarOneRowWidth;
+		const viewFits = bodyWidth >= (minViewRem + columnGapRem + sidePanelRem) * rem;
+		return bodyWidth >= toolbarOneRowWidth && viewFits;
 	});
 
 	function show(next: Period) {
@@ -59,6 +65,11 @@
 
 		previous = period;
 		show(next);
+	}
+
+	// The first press selects a day, a second press on the selected day opens it
+	function selectDay(date: Date) {
+		navigate({ level: isSameDay(date, period.date) ? "day" : period.level, date });
 	}
 
 	function goBack() {
@@ -74,7 +85,7 @@
 	class="calendar"
 	class:wide
 	class:month={period.level === "month"}
-	class:side-panel={showLegend}
+	class:side-panel={hasSidePanel}
 	style:--side-panel-width="{sidePanelRem}rem"
 	style:--column-gap="{columnGapRem}rem"
 >
@@ -100,12 +111,14 @@
 		{#if showLegend && !desktop.current}
 			<CalendarLegend {appointments} />
 		{/if}
+
 		{#if period.level === "day"}
 			<WorkHoursCard
 				items={dayItems}
 				{wide}
 			/>
 		{/if}
+
 		<section
 			class="view"
 			{@attach swipe((direction) => navigate(move(period, direction === "next" ? 1 : -1)))}
@@ -115,18 +128,34 @@
 					date={period.date}
 					{itemsByDay}
 					showPills={wide}
-					onselect={(date) => navigate({ level: isSameDay(date, period.date) ? "day" : "month", date })}
+					onselect={selectDay}
 				/>
 			{:else if period.level === "day"}
-				<DayView
-					date={period.date}
-					items={dayItems}
+				<TimeGrid
+					days={[period.date]}
+					{itemsByDay}
 					{hours}
+				/>
+			{:else if period.level === "week" && desktop.current}
+				<TimeGrid
+					{days}
+					{itemsByDay}
+					{hours}
+					showDayHeaders
+					onopenday={(date) => navigate({ level: "day", date })}
+				/>
+			{:else if period.level === "week"}
+				<WeekList
+					{days}
+					{itemsByDay}
+					selected={period.date}
+					onselect={selectDay}
 				/>
 			{:else}
 				{period.level}-visning kommer her
 			{/if}
 		</section>
+
 		{#if period.level === "month"}
 			<DayCard
 				date={period.date}
@@ -182,7 +211,6 @@
 	@media (width >= 57.5rem) {
 		.calendar {
 			padding: 2rem 2rem 1rem;
-			background: var(--pg-page-tinted);
 		}
 
 		.month .body {

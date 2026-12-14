@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { layerColors } from "#lib/calendar/colors.ts";
-	import { type CalendarItem, formatTimeRange } from "#lib/calendar/logic/items.ts";
+	import { type CalendarItem, formatTimeRange, getItemsInLayer } from "#lib/calendar/logic/items.ts";
 
 	type Props = {
 		/** One day's segments, as from groupByDay */
@@ -11,7 +11,7 @@
 
 	const { items, wide = false }: Props = $props();
 
-	const shifts = $derived(items.filter((item) => item.layer === "workHours"));
+	const shifts = $derived(getItemsInLayer(items, "workHours"));
 </script>
 
 <section

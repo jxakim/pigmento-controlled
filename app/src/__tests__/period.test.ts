@@ -3,8 +3,10 @@ import { formatIsoDate, parseIsoDate } from "../lib/calendar/logic/dates";
 import {
 	formatCompact,
 	formatDay,
+	formatDayLabel,
 	formatMonthWeeks,
 	formatTitle,
+	formatWeeks,
 	getKey,
 	getParent,
 	getRange,
@@ -102,9 +104,9 @@ describe("formatTitle", () => {
 	it.each([
 		[period("year", "2026-12-01"), "2026"],
 		[period("month", "2026-11-05"), "November 2026"],
-		[period("week", "2026-11-23"), "Uke 48 · 23.–29. november 2026"],
-		[period("week", "2026-11-30"), "Uke 49 · 30. november – 6. desember 2026"],
-		[period("week", "2026-12-28"), "Uke 53 · 28. desember 2026 – 3. januar 2027"],
+		[period("week", "2026-11-23"), "23.–29. nov 2026"],
+		[period("week", "2026-11-30"), "30. nov – 6. des 2026"],
+		[period("week", "2026-12-28"), "28. des 2026 – 3. jan 2027"],
 		[period("day", "2026-12-01"), "Tirsdag 1. desember 2026"],
 	])("%o → %s", (p, title) => {
 		expect(formatTitle(p)).toBe(title);
@@ -131,13 +133,37 @@ describe("formatMonthWeeks", () => {
 	});
 });
 
+describe("formatDayLabel", () => {
+	const day = parseIsoDate("2026-12-01");
+
+	it.each([
+		[false, undefined, "Tirsdag 1. desember 2026"],
+		[true, undefined, "Tirsdag 1. desember 2026. Trykk igjen for å åpne dagen"],
+		[false, "1 oppføring: Per Berg", "Tirsdag 1. desember 2026, 1 oppføring: Per Berg"],
+		[true, "1 oppføring: Per Berg", "Tirsdag 1. desember 2026, 1 oppføring: Per Berg. Trykk igjen for å åpne dagen"],
+	])("selected %s, details %s", (selected, details, label) => {
+		expect(formatDayLabel(day, selected, details)).toBe(label);
+	});
+});
+
+describe("formatWeeks", () => {
+	it.each([
+		[period("year", "2026-12-01"), undefined],
+		[period("month", "2026-12-17"), "Uke 49–53"],
+		[period("week", "2026-12-28"), "Uke 53"],
+		[period("day", "2027-01-03"), "Uke 53"],
+		[period("day", "2027-01-04"), "Uke 1"],
+	])("%o → %s", (p, weeks) => {
+		expect(formatWeeks(p)).toBe(weeks);
+	});
+});
+
 describe("formatCompact", () => {
 	it.each([
 		[period("year", "2026-12-01"), "2026"],
 		[period("month", "2026-11-05"), "Nov 2026"],
-		[period("week", "2026-11-23"), "Uke 48 · 23.–29. nov"],
-		[period("week", "2026-11-30"), "Uke 49 · 30. nov–6. des"],
-		[period("week", "2026-12-28"), "Uke 53 · 28. des–3. jan"],
+		[period("week", "2026-11-23"), "Uke 48"],
+		[period("week", "2026-12-28"), "Uke 53"],
 		[period("day", "2026-12-01"), "Tir 1. des"],
 	])("%o → %s", (p, title) => {
 		expect(formatCompact(p)).toBe(title);

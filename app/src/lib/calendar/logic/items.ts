@@ -1,9 +1,12 @@
+import { blockedTimeType } from "../appointmentTypes";
 import { formatIsoDate, parseIsoDate } from "./dates";
 import type { Range } from "./period";
 
+export type LayerId = "appointments" | "workHours" | "notificationDays";
+
 export type CalendarItem = {
 	id: string;
-	layer: string;
+	layer: LayerId;
 	start: string; // "2026-11-05T10:00", local time
 	end: string; // exclusive; "2026-11-06T00:00" means "until midnight"
 	label: string;
@@ -40,7 +43,7 @@ export function itemsInRange(items: CalendarItem[], range: Range): CalendarItem[
 }
 
 export function formatWorkHours(segments: CalendarItem[]): string {
-	const shifts = segments.filter((segment) => segment.layer === "workHours");
+	const shifts = getItemsInLayer(segments, "workHours");
 	if (shifts.length === 0) return "Ingen arbeidstid planlagt";
 
 	return shifts.map((shift) => `${shift.label} ${formatTimeRange(shift)}`).join(" · ");
@@ -60,6 +63,32 @@ export function formatDuration(segment: CalendarItem): string {
 	const hours = (minutes(formatEnd(segment)) - minutes(segment.start.slice(11, 16))) / 60;
 
 	return `${hours.toLocaleString("nb-NO", { maximumFractionDigits: 1 })} t`;
+}
+
+export function getItemsInLayer(items: CalendarItem[], layer: LayerId): CalendarItem[] {
+	return items.filter((item) => item.layer === layer);
+}
+
+export function getItemsOutsideLayer(items: CalendarItem[], layer: LayerId): CalendarItem[] {
+	return items.filter((item) => item.layer !== layer);
+}
+
+export function getItemsOnDay(itemsByDay: Map<string, CalendarItem[]>, day: Date): CalendarItem[] {
+	return itemsByDay.get(formatIsoDate(day)) ?? [];
+}
+
+export function describeDayStatus(appointments: CalendarItem[]): string {
+	const bookedCount = appointments.filter((appointment) => appointment.kind !== blockedTimeType).length;
+
+	if (bookedCount > 0) return `${bookedCount} ${bookedCount === 1 ? "avtale" : "avtaler"}`;
+	return appointments.length > 0 ? "Blokkert" : "Ledig";
+}
+
+export function describeItems(items: CalendarItem[]): string | undefined {
+	if (items.length === 0) return undefined;
+
+	const count = `${items.length} ${items.length === 1 ? "oppføring" : "oppføringer"}`;
+	return `${count}: ${items.map((item) => item.label).join(", ")}`;
 }
 
 export function formatTimeRange(segment: CalendarItem): string {

@@ -40,7 +40,7 @@ Folder `src/lib/calendar/`:
 | File | Contents |
 | --- | --- |
 | `dates.ts` | `parseIsoDate`, `formatIsoDate`, `isSameDay`, `getDaysInRange`, `getMonthGridDays`, `getIsoWeekNumber` |
-| `period.ts` | `type Period = { level; date }`, `getRange`, `move(period, n)`, `getParent`, `getKey` (for notes), `formatTitle`, `formatCompact` ("Nov 2026", "Uke 47 · 23.–29. nov") |
+| `period.ts` | `type Period = { level; date }`, `getRange`, `move(period, n)`, `getParent`, `getKey` (for notes), `formatTitle`, `formatCompact` ("Nov 2026", "Uke 47") |
 | `address.ts` | `formatAddress(period)` and `parseAddress(params)`, which returns nothing for bad input |
 | `items.ts` | `type CalendarItem = { id; layer; start; end; label; kind }`, `splitByDay(item)`, `itemsInRange(items, range)` |
 | `timeGrid.ts` | `getVisibleHours(items, range)`, `toPercent(time, hours)`, `layoutOverlaps(items)` (column index and column count per item) |

@@ -1,36 +1,34 @@
 <script lang="ts">
 	import { getItemColor } from "#lib/calendar/colors.ts";
-	import { formatIsoDate, getIsoWeekNumber, getMonthGridDays, isSameDay, today } from "#lib/calendar/logic/dates.ts";
-	import { type CalendarItem, formatTimeStart } from "#lib/calendar/logic/items.ts";
-	import { formatTitle } from "#lib/calendar/logic/period.ts";
+	import { getIsoWeekNumber, getMonthGridDays, isSameDay, weekdayNames } from "#lib/calendar/logic/dates.ts";
+	import {
+		type CalendarItem,
+		describeItems,
+		formatTimeStart,
+		getItemsInLayer,
+		getItemsOnDay,
+	} from "#lib/calendar/logic/items.ts";
+	import { formatDayLabel } from "#lib/calendar/logic/period.ts";
+	import { clock } from "#lib/clock.svelte.ts";
+	import DayBars from "#lib/components/calendar/DayBars.svelte";
 
 	type Props = {
 		date: Date;
 		itemsByDay: Map<string, CalendarItem[]>;
-		/** Desktop: the appointments as pills in the cells. Otherwise dots, and the day card lists them */
+		/** Desktop: the appointments as pills in the cells. Otherwise bars, and the day card lists them */
 		showPills?: boolean;
 		onselect: (date: Date) => void;
 	};
 
 	const { date, itemsByDay, showPills = false, onselect }: Props = $props();
 
-	const weekdays = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
 	const days = $derived(getMonthGridDays(date.getFullYear(), date.getMonth()));
-	const now = today();
+	const now = $derived(clock.now);
 	const maxPills = 2;
-
-	function getDotColors(appointments: CalendarItem[]): string[] {
-		return [...new Set(appointments.map((item) => getItemColor(item).background))];
-	}
 
 	// The aria-label replaces the button's content, so the pill texts have to be in it too
 	function describeDay(day: Date, items: CalendarItem[]): string {
-		const title = formatTitle({ level: "day", date: day });
-		const count = `${items.length} ${items.length === 1 ? "oppføring" : "oppføringer"}`;
-		const names = items.map((item) => item.label).join(", ");
-		const hint = isSameDay(day, date) ? ". Trykk igjen for å åpne dagen" : "";
-
-		return items.length === 0 ? `${title}${hint}` : `${title}, ${count}: ${names}${hint}`;
+		return formatDayLabel(day, isSameDay(day, date), describeItems(items));
 	}
 </script>
 
@@ -45,7 +43,7 @@
 		class="corner"
 		aria-hidden="true"
 	></span>
-	{#each weekdays as weekday}
+	{#each weekdayNames as weekday}
 		<span
 			class="weekday pg-subtle"
 			aria-hidden="true"
@@ -55,8 +53,8 @@
 	{/each}
 
 	{#each days as day, index (index)}
-		{@const items = itemsByDay.get(formatIsoDate(day)) ?? []}
-		{@const appointments = items.filter((item) => item.layer === "appointments")}
+		{@const items = getItemsOnDay(itemsByDay, day)}
+		{@const appointments = getItemsInLayer(items, "appointments")}
 		{#if index % 7 === 0}
 			<span
 				class="week pg-subtle"
@@ -67,7 +65,7 @@
 		{/if}
 		<button
 			type="button"
-			class="ds-button day"
+			class="ds-button pg-day-button day"
 			class:outside={day.getMonth() !== date.getMonth()}
 			data-variant="tertiary"
 			aria-label={describeDay(day, items)}
@@ -75,7 +73,7 @@
 			aria-pressed={isSameDay(day, date)}
 			onclick={() => onselect(day)}
 		>
-			<span class="day-number">
+			<span class="pg-day-number day-number">
 				{day.getDate()}
 			</span>
 			<span
@@ -84,16 +82,8 @@
 			>
 				chevron_right
 			</span>
-			<span
-				class="dots"
-				aria-hidden="true"
-			>
-				{#each getDotColors(appointments) as color (color)}
-					<span
-						class="pg-dot"
-						style:--dot-color={color}
-					></span>
-				{/each}
+			<span class="bars">
+				<DayBars {appointments} />
 			</span>
 			<span
 				class="pills"
@@ -143,51 +133,12 @@
 	}
 
 	.day {
-		--dsc-button-size: auto;
 		--dsc-button-padding: 0.375rem 0;
-		--dsc-button-color: var(--ds-color-neutral-text-default);
-		--dsc-button-background--hover: var(--ds-color-surface-tinted);
-		--dsc-button-background--active: transparent;
-		flex-direction: column;
 		justify-content: flex-start;
-		gap: 0.125rem;
-		width: auto;
-		height: auto;
-	}
-
-	.day-number {
-		display: grid;
-		flex: none;
-		place-items: center;
-		width: 1.9rem;
-		height: 1.9rem;
-		border-radius: 50%;
-		font-size: 0.875rem;
-		line-height: 1;
-		font-variant-numeric: tabular-nums;
 	}
 
 	.outside {
 		--dsc-button-color: var(--ds-color-neutral-text-subtle);
-	}
-
-	.day[aria-current="date"] .day-number {
-		background: var(--ds-color-neutral-base-default);
-		color: var(--ds-color-neutral-base-contrast-default);
-	}
-
-	@media (width < 57.5rem) {
-		.day[aria-pressed="true"] .day-number {
-			border: 2px solid var(--ds-color-neutral-border-default);
-		}
-	}
-
-	/* Always there, also when empty, so every cell has the same height */
-	.dots {
-		--dot-size: 0.375rem;
-		display: flex;
-		gap: 0.125rem;
-		height: var(--dot-size);
 	}
 
 	/* Low screens (e.g. 375 × 667): smaller days, so six rows fit without scrolling */
@@ -218,24 +169,21 @@
 	}
 
 	@media (width >= 57.5rem) {
-		/* The lines are the grid's own colour showing through the 1px gaps. The cells take the page's
-		   colour, so the grid looks like lines drawn straight on the page */
 		.grid-month {
 			gap: 1px;
-			background: var(--pg-panel-border);
+			background: var(--pg-grid-line);
 			overflow: clip;
-			box-shadow: none;
 		}
 
 		.weekday {
 			padding: 0.75rem 1rem;
 			text-align: start;
-			background: var(--pg-page-tinted);
+			background: var(--pg-panel-background);
 		}
 
 		.corner,
 		.week {
-			background: var(--pg-page-tinted);
+			background: var(--pg-panel-background);
 		}
 
 		.week {
@@ -245,7 +193,7 @@
 		.day {
 			--dsc-button-padding: 0.5rem;
 			--dsc-button-border-radius: 0;
-			--dsc-button-background: var(--pg-page-tinted);
+			--dsc-button-background: var(--pg-panel-background);
 			--dsc-button-background--active: var(--dsc-button-background--hover);
 			position: relative;
 			align-items: stretch;
@@ -265,7 +213,7 @@
 			align-self: flex-start;
 		}
 
-		.dots {
+		.bars {
 			display: none;
 		}
 
@@ -295,13 +243,13 @@
 			width: 100%;
 		}
 
-		/* Narrow desktop: the cells are too small for pills, so dots as on mobile, under the day number.
+		/* Narrow desktop: the cells are too small for pills, so bars as on mobile, under the day number.
 		   The day card under the grid lists the selected day's appointments */
 		.grid-month:not(.with-pills) .pills {
 			display: none;
 		}
 
-		.grid-month:not(.with-pills) .dots {
+		.grid-month:not(.with-pills) .bars {
 			display: flex;
 			justify-content: center;
 			align-self: flex-start;

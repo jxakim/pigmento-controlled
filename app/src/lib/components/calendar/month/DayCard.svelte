@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getItemColor, layerColors } from "#lib/calendar/colors.ts";
-	import { type CalendarItem, formatDuration, formatTimeRange } from "#lib/calendar/logic/items.ts";
+	import { type CalendarItem, formatDuration, formatTimeRange, getItemsInLayer } from "#lib/calendar/logic/items.ts";
 	import { formatDay } from "#lib/calendar/logic/period.ts";
 
 	type Props = {
@@ -13,8 +13,8 @@
 
 	const { date, items, wide = false, onopen }: Props = $props();
 
-	const shifts = $derived(items.filter((item) => item.layer === "workHours"));
-	const appointments = $derived(items.filter((item) => item.layer === "appointments"));
+	const shifts = $derived(getItemsInLayer(items, "workHours"));
+	const appointments = $derived(getItemsInLayer(items, "appointments"));
 </script>
 
 <section
@@ -264,7 +264,7 @@
 			grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
 			grid-auto-rows: max-content;
 			overflow: hidden;
-    }
+		}
 	}
 
 	.wide {
