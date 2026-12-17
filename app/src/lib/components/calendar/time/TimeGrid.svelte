@@ -10,7 +10,7 @@
 	import { formatDayLabel } from "#lib/calendar/logic/period.ts";
 	import { defaultHours, type Hours } from "#lib/calendar/logic/timeGrid.ts";
 	import { clock } from "#lib/clock.svelte.ts";
-	import DayBars from "#lib/components/calendar/DayBars.svelte";
+	import DayButton from "#lib/components/calendar/DayButton.svelte";
 	import TimeAxis from "#lib/components/calendar/time/TimeAxis.svelte";
 	import TimeColumn from "#lib/components/calendar/time/TimeColumn.svelte";
 
@@ -47,24 +47,18 @@
 			{#each days as day (formatIsoDate(day))}
 				{@const appointments = getAppointmentsOnDay(itemsByDay, day)}
 				<div class="day-header">
-					<button
-						type="button"
-						class="ds-button pg-day-button day-header-button"
-						data-variant="tertiary"
-						aria-label={formatDayLabel(day, false, describeItems(appointments))}
-						aria-current={isSameDay(day, now) ? "date" : undefined}
+					<DayButton
+						{day}
+						{appointments}
+						class="day-header-button"
+						label={formatDayLabel(day, false, describeItems(appointments))}
 						onclick={() => onopenday?.(day)}
 					>
-						<span class="pg-overline pg-subtle">{getWeekdayName(day)}</span>
-						<span
-							class="pg-day-number day-number"
-							style:--digits={String(day.getDate()).length}
-						>
-							{day.getDate()}
-						</span>
-						<DayBars {appointments} />
+						{#snippet aboveNumber()}
+							<span class="pg-overline pg-subtle">{getWeekdayName(day)}</span>
+						{/snippet}
 						<span class="summary pg-subtle pg-truncate">{describeDayStatus(appointments)}</span>
-					</button>
+					</DayButton>
 				</div>
 			{/each}
 		{/if}
@@ -104,7 +98,7 @@
 			overflow-y: visible;
 		}
 
-		.day-header-button {
+		.day-header :global(.day-header-button) {
 			--dsc-button-padding: 0.5rem 0.875rem;
 			align-items: flex-start;
 			width: 100%;
@@ -112,7 +106,7 @@
 
 		/* Pulled left by the space between the circle and the digits, so the digits line up with the text
 		   above and below. Tabular digits are 1ch wide each */
-		.day-number {
+		.day-header :global(.day-number) {
 			--day-number-size: 2.5rem;
 			margin-inline-start: calc((var(--day-number-size) - var(--digits) * 1ch) / -2);
 			font-size: 1.5rem;
