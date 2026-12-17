@@ -9,8 +9,7 @@
 		describeDayStatus,
 		describeItems,
 		formatTimeRange,
-		getItemsInLayer,
-		getItemsOnDay,
+		getAppointmentsOnDay,
 	} from "#lib/calendar/logic/items.ts";
 	import { formatCompact, formatDayLabel, formatTitle } from "#lib/calendar/logic/period.ts";
 	import { clock } from "#lib/clock.svelte.ts";
@@ -30,7 +29,7 @@
 	const daysWithAppointments = $derived(
 		days.map((day) => ({
 			day,
-			appointments: getItemsInLayer(getItemsOnDay(itemsByDay, day), "appointments"),
+			appointments: getAppointmentsOnDay(itemsByDay, day),
 		})),
 	);
 

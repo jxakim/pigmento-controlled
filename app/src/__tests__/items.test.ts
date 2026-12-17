@@ -7,6 +7,7 @@ import {
 	formatTimeRange,
 	formatTimeStart,
 	formatWorkHours,
+	getAppointmentsOnDay,
 	getItemsInLayer,
 	getItemsOnDay,
 	getItemsOutsideLayer,
@@ -109,6 +110,16 @@ describe("getItemsOnDay", () => {
 
 	it("returns an empty list for a day without items", () => {
 		expect(getItemsOnDay(itemsByDay, new Date(2026, 10, 6))).toEqual([]);
+	});
+});
+
+describe("getAppointmentsOnDay", () => {
+	const appointment = item("2026-11-05T10:00", "2026-11-05T11:00", "a");
+	const shift: CalendarItem = { ...item("2026-11-05T08:00", "2026-11-05T16:00", "b"), layer: "workHours" };
+	const itemsByDay = groupByDay([appointment, shift]);
+
+	it("returns the appointments on that day, without the work hours", () => {
+		expect(getAppointmentsOnDay(itemsByDay, new Date(2026, 10, 5)).map((found) => found.id)).toEqual(["a"]);
 	});
 });
 

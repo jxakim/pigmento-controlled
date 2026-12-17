@@ -4,7 +4,7 @@
 		type CalendarItem,
 		describeDayStatus,
 		describeItems,
-		getItemsInLayer,
+		getAppointmentsOnDay,
 		getItemsOnDay,
 	} from "#lib/calendar/logic/items.ts";
 	import { formatDayLabel } from "#lib/calendar/logic/period.ts";
@@ -45,7 +45,7 @@
 		{#if showDayHeaders}
 			<span class="corner"></span>
 			{#each days as day (formatIsoDate(day))}
-				{@const appointments = getItemsInLayer(getItemsOnDay(itemsByDay, day), "appointments")}
+				{@const appointments = getAppointmentsOnDay(itemsByDay, day)}
 				<div class="day-header">
 					<button
 						type="button"
