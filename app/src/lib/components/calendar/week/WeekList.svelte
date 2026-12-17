@@ -11,7 +11,7 @@
 		formatTimeRange,
 		getAppointmentsOnDay,
 	} from "#lib/calendar/logic/items.ts";
-	import { formatCompact, formatDayLabel, formatTitle } from "#lib/calendar/logic/period.ts";
+	import { formatCompact, formatDay, formatDayLabel, formatTitle } from "#lib/calendar/logic/period.ts";
 	import DayButton from "#lib/components/calendar/DayButton.svelte";
 
 	type Props = {
@@ -98,7 +98,10 @@
 					data-date={formatIsoDate(day)}
 				>
 					<div class="day-header">
-						<h2 class="day-title pg-overline pg-subtle">{formatCompact({ level: "day", date: day })}</h2>
+						<h2 class="day-title pg-overline pg-subtle">
+							<span aria-hidden="true">{formatCompact({ level: "day", date: day })}</span>
+							<span class="ds-sr-only">{formatDay(day)}</span>
+						</h2>
 						<span class="status pg-subtle pg-truncate">{describeDayStatus(appointments)}</span>
 					</div>
 
