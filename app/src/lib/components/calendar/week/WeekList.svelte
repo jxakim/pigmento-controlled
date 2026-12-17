@@ -9,12 +9,10 @@
 		describeDayStatus,
 		describeItems,
 		formatTimeRange,
-		getItemsInLayer,
-		getItemsOnDay,
+		getAppointmentsOnDay,
 	} from "#lib/calendar/logic/items.ts";
-	import { formatCompact, formatDayLabel, formatTitle } from "#lib/calendar/logic/period.ts";
-	import { clock } from "#lib/clock.svelte.ts";
-	import DayBars from "#lib/components/calendar/DayBars.svelte";
+	import { formatCompact, formatDay, formatDayLabel, formatTitle } from "#lib/calendar/logic/period.ts";
+	import DayButton from "#lib/components/calendar/DayButton.svelte";
 
 	type Props = {
 		days: Date[];
@@ -25,12 +23,10 @@
 
 	const { days, itemsByDay, selected, onselect }: Props = $props();
 
-	const now = $derived(clock.now);
-
 	const daysWithAppointments = $derived(
 		days.map((day) => ({
 			day,
-			appointments: getItemsInLayer(getItemsOnDay(itemsByDay, day), "appointments"),
+			appointments: getAppointmentsOnDay(itemsByDay, day),
 		})),
 	);
 
@@ -66,19 +62,18 @@
 
 	<div class="strip">
 		{#each daysWithAppointments as { day, appointments } (formatIsoDate(day))}
-			<button
-				type="button"
-				class="ds-button pg-day-button strip-day"
-				data-variant="tertiary"
-				aria-label={formatDayLabel(day, isSameDay(selected, day), describeItems(appointments))}
-				aria-current={isSameDay(day, now) ? "date" : undefined}
-				aria-pressed={isSameDay(selected, day)}
+			<DayButton
+				{day}
+				{appointments}
+				class="strip-day"
+				label={formatDayLabel(day, isSameDay(selected, day), describeItems(appointments))}
+				pressed={isSameDay(selected, day)}
 				onclick={() => onselect(day)}
 			>
-				<span class="weekday-letter pg-subtle">{getWeekdayName(day).charAt(0)}</span>
-				<span class="pg-day-number">{day.getDate()}</span>
-				<DayBars {appointments} />
-			</button>
+				{#snippet aboveNumber()}
+					<span class="weekday-letter pg-subtle">{getWeekdayName(day).charAt(0)}</span>
+				{/snippet}
+			</DayButton>
 		{/each}
 	</div>
 
@@ -103,7 +98,10 @@
 					data-date={formatIsoDate(day)}
 				>
 					<div class="day-header">
-						<h2 class="day-title pg-overline pg-subtle">{formatCompact({ level: "day", date: day })}</h2>
+						<h2 class="day-title pg-overline pg-subtle">
+							<span aria-hidden="true">{formatCompact({ level: "day", date: day })}</span>
+							<span class="ds-sr-only">{formatDay(day)}</span>
+						</h2>
 						<span class="status pg-subtle pg-truncate">{describeDayStatus(appointments)}</span>
 					</div>
 
@@ -148,7 +146,7 @@
 		grid-template-columns: repeat(7, minmax(0, 1fr));
 	}
 
-	.strip-day {
+	.strip :global(.strip-day) {
 		--dsc-button-padding: 0.25rem 0;
 	}
 

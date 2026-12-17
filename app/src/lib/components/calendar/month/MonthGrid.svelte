@@ -9,8 +9,7 @@
 		getItemsOnDay,
 	} from "#lib/calendar/logic/items.ts";
 	import { formatDayLabel } from "#lib/calendar/logic/period.ts";
-	import { clock } from "#lib/clock.svelte.ts";
-	import DayBars from "#lib/components/calendar/DayBars.svelte";
+	import DayButton from "#lib/components/calendar/DayButton.svelte";
 
 	type Props = {
 		date: Date;
@@ -23,7 +22,6 @@
 	const { date, itemsByDay, showPills = false, onselect }: Props = $props();
 
 	const days = $derived(getMonthGridDays(date.getFullYear(), date.getMonth()));
-	const now = $derived(clock.now);
 	const maxPills = 2;
 
 	// The aria-label replaces the button's content, so the pill texts have to be in it too
@@ -63,27 +61,19 @@
 				{getIsoWeekNumber(day)}
 			</span>
 		{/if}
-		<button
-			type="button"
-			class="ds-button pg-day-button day"
-			class:outside={day.getMonth() !== date.getMonth()}
-			data-variant="tertiary"
-			aria-label={describeDay(day, items)}
-			aria-current={isSameDay(day, now) ? "date" : undefined}
-			aria-pressed={isSameDay(day, date)}
+		<DayButton
+			{day}
+			{appointments}
+			class={["day", { outside: day.getMonth() !== date.getMonth() }]}
+			label={describeDay(day, items)}
+			pressed={isSameDay(day, date)}
 			onclick={() => onselect(day)}
 		>
-			<span class="pg-day-number day-number">
-				{day.getDate()}
-			</span>
 			<span
 				class="open-hint material-symbols-outlined pg-subtle"
 				aria-hidden="true"
 			>
 				chevron_right
-			</span>
-			<span class="bars">
-				<DayBars {appointments} />
 			</span>
 			<span
 				class="pills"
@@ -105,7 +95,7 @@
 					<span class="ds-tag more">+{appointments.length - maxPills} fler</span>
 				{/if}
 			</span>
-		</button>
+		</DayButton>
 	{/each}
 </div>
 
@@ -132,18 +122,18 @@
 		text-align: end;
 	}
 
-	.day {
+	.grid-month :global(.day) {
 		--dsc-button-padding: 0.375rem 0;
 		justify-content: flex-start;
 	}
 
-	.outside {
+	.grid-month :global(.outside) {
 		--dsc-button-color: var(--ds-color-neutral-text-subtle);
 	}
 
 	/* Low screens (e.g. 375 × 667): smaller days, so six rows fit without scrolling */
 	@media (height < 45rem) {
-		.day {
+		.grid-month :global(.day) {
 			--dsc-button-padding: 0.125rem 0;
 		}
 
@@ -159,7 +149,7 @@
 
 	/* A second click on the selected day opens it: the only visible hint of that for mouse users */
 	@media (hover: hover) and (pointer: fine) and (width >= 57.5rem) {
-		.day[aria-pressed="true"]:hover .open-hint {
+		:global(.day[aria-pressed="true"]:hover) .open-hint {
 			display: block;
 			position: absolute;
 			top: 0.625rem;
@@ -190,7 +180,7 @@
 			padding: 0.5rem 0.625rem;
 		}
 
-		.day {
+		.grid-month :global(.day) {
 			--dsc-button-padding: 0.5rem;
 			--dsc-button-border-radius: 0;
 			--dsc-button-background: var(--pg-panel-background);
@@ -201,19 +191,19 @@
 			overflow: hidden;
 		}
 
-		.outside {
+		.grid-month :global(.outside) {
 			--dsc-button-background: var(--ds-color-neutral-background-tinted);
 		}
 
-		.day[aria-pressed="true"] {
+		.grid-month :global(.day[aria-pressed="true"]) {
 			--dsc-button-border-color: var(--ds-color-base-default);
 		}
 
-		.day-number {
+		.grid-month :global(.day-number) {
 			align-self: flex-start;
 		}
 
-		.bars {
+		.grid-month :global(.day-bars) {
 			display: none;
 		}
 
@@ -249,9 +239,8 @@
 			display: none;
 		}
 
-		.grid-month:not(.with-pills) .bars {
+		.grid-month:not(.with-pills) :global(.day-bars) {
 			display: flex;
-			justify-content: center;
 			align-self: flex-start;
 			width: 1.9rem;
 		}

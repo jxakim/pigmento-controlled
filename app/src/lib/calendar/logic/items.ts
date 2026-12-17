@@ -77,6 +77,10 @@ export function getItemsOnDay(itemsByDay: Map<string, CalendarItem[]>, day: Date
 	return itemsByDay.get(formatIsoDate(day)) ?? [];
 }
 
+export function getAppointmentsOnDay(itemsByDay: Map<string, CalendarItem[]>, day: Date): CalendarItem[] {
+	return getItemsInLayer(getItemsOnDay(itemsByDay, day), "appointments");
+}
+
 export function describeDayStatus(appointments: CalendarItem[]): string {
 	const bookedCount = appointments.filter((appointment) => appointment.kind !== blockedTimeType).length;
 
