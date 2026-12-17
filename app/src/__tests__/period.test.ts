@@ -14,6 +14,7 @@ import {
 	type Level,
 	move,
 	type Period,
+	selectDay,
 } from "../lib/calendar/logic/period";
 
 function period(level: Level, date: string): Period {
@@ -66,6 +67,20 @@ describe("move", () => {
 		const moved = move(p, amount);
 		expect(moved.level).toBe(p.level);
 		expect(formatIsoDate(moved.date)).toBe(expected);
+	});
+});
+
+describe("selectDay", () => {
+	it.each(["month", "week"] as const)("a press on another day selects it and stays in %s", (level) => {
+		const selected = selectDay(period(level, "2026-12-02"), parseIsoDate("2026-12-04"));
+		expect(selected.level).toBe(level);
+		expect(formatIsoDate(selected.date)).toBe("2026-12-04");
+	});
+
+	it.each(["month", "week"] as const)("a press on the selected day in %s opens it", (level) => {
+		const opened = selectDay(period(level, "2026-12-02"), parseIsoDate("2026-12-02"));
+		expect(opened.level).toBe("day");
+		expect(formatIsoDate(opened.date)).toBe("2026-12-02");
 	});
 });
 

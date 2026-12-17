@@ -1,4 +1,4 @@
-import { formatIsoDate, getIsoWeekNumber } from "./dates";
+import { formatIsoDate, getIsoWeekNumber, isSameDay } from "./dates";
 
 export const levels = ["year", "month", "week", "day"] as const;
 export type Level = (typeof levels)[number];
@@ -83,6 +83,10 @@ export function move(period: Period, amount: number): Period {
 	}[level]();
 
 	return { level, date: next };
+}
+
+export function selectDay(period: Period, date: Date): Period {
+	return { level: isSameDay(date, period.date) ? "day" : period.level, date };
 }
 
 const parentLevel: Record<Level, Level | undefined> = {

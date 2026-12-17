@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { formatAddress, parseAddress } from "#lib/calendar/logic/address.ts";
-	import { getDaysInRange, isSameDay, today } from "#lib/calendar/logic/dates.ts";
+	import { getDaysInRange, today } from "#lib/calendar/logic/dates.ts";
 	import { getItemsInLayer, getItemsOnDay, groupByDay } from "#lib/calendar/logic/items.ts";
-	import { getRange, move, type Period } from "#lib/calendar/logic/period.ts";
+	import { getRange, move, type Period, selectDay } from "#lib/calendar/logic/period.ts";
 	import { getVisibleHours } from "#lib/calendar/logic/timeGrid.ts";
 	import { getVisibleLayers } from "#lib/calendar/state/layerRegistry.svelte.ts";
 	import { swipe } from "#lib/calendar/swipe.ts";
@@ -67,11 +67,6 @@
 		show(next);
 	}
 
-	// The first press selects a day, a second press on the selected day opens it
-	function selectDay(date: Date) {
-		navigate({ level: isSameDay(date, period.date) ? "day" : period.level, date });
-	}
-
 	function goBack() {
 		if (!previous) return;
 
@@ -128,7 +123,7 @@
 					date={period.date}
 					{itemsByDay}
 					showPills={wide}
-					onselect={selectDay}
+					onselect={(date) => navigate(selectDay(period, date))}
 				/>
 			{:else if period.level === "day"}
 				<TimeGrid
@@ -149,7 +144,7 @@
 					{days}
 					{itemsByDay}
 					selected={period.date}
-					onselect={selectDay}
+					onselect={(date) => navigate(selectDay(period, date))}
 				/>
 			{:else}
 				{period.level}-visning kommer her
